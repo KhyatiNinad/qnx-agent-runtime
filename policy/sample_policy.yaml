@@ -1,0 +1,63 @@
+# QNX is a descriptor only. Not affiliated with BlackBerry/QNX.
+version: "1.0"
+policy_id: "qnx-agent-runtime-default-v1"
+description: "Default L0-L3 autonomy policy with tool allow/deny rules and assurance budgets."
+
+autonomy_levels:
+  L0: "Read-only telemetry and status inspection"
+  L1: "Bounded local diagnostics and anomaly flagging"
+  L2: "Supervised actuation with human approval gate"
+  L3: "Autonomous bounded recovery (restricted)"
+
+budgets:
+  max_tokens_per_session: 16384
+  max_tool_calls_per_minute: 30
+  max_latency_ms: 50.0
+  max_cpu_percent: 85.0
+  max_memory_mb: 512.0
+
+rules:
+  - tool: "telemetry.read"
+    min_level: "L0"
+    decision: "ALLOW"
+    reason: "Read-only telemetry is permitted at all autonomy levels."
+
+  - tool: "telemetry_read"
+    min_level: "L0"
+    decision: "ALLOW"
+    reason: "Read-only system telemetry is permitted at L0+."
+
+  - tool: "query_sensor"
+    min_level: "L0"
+    decision: "ALLOW"
+    reason: "Read-only sensor queries are permitted at L0+."
+
+  - tool: "flag_anomaly"
+    min_level: "L1"
+    decision: "ALLOW"
+    reason: "Anomaly flagging is non-destructive and permitted from L1."
+
+  - tool: "actuator.set_mode"
+    min_level: "L2"
+    decision: "REQUIRE_APPROVAL"
+    reason: "Actuator mode changes require explicit operator approval at L2+."
+
+  - tool: "actuator_cmd"
+    min_level: "L2"
+    decision: "REQUIRE_APPROVAL"
+    reason: "Actuator torque commands require explicit HMAC approval token at L2+."
+
+  - tool: "recovery.reboot_subsystem"
+    min_level: "L3"
+    decision: "REQUIRE_APPROVAL"
+    reason: "Subsystem reboot requires L3 capability and operator confirmation."
+
+  - tool: "kernel.raw_mem_write"
+    min_level: "L0"
+    decision: "DENY"
+    reason: "Direct kernel memory writes are unconditionally prohibited."
+
+  - tool: "network.unrestricted_egress"
+    min_level: "L0"
+    decision: "DENY"
+    reason: "Unrestricted network egress is prohibited by sandbox policy."

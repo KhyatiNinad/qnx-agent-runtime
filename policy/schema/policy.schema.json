@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qnx-agentic-stack.example/policy.schema.json",
+  "title": "QNX Agent Runtime & Tollgate Policy Bundle Schema",
+  "type": "object",
+  "required": ["version", "rules"],
+  "properties": {
+    "version": {
+      "type": ["integer", "string"],
+      "description": "Policy schema version (1 or \"1\")"
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["tool", "action"],
+        "properties": {
+          "tool": { "type": "string", "minLength": 1 },
+          "action": { "enum": ["ALLOW", "DENY", "REQUIRE_APPROVAL"] },
+          "min_autonomy": { "type": "integer", "minimum": 0, "maximum": 3 },
+          "tier": { "enum": ["L0_READ", "L1_SIM", "L2_BUILD", "L3_TARGET_ACTUATE"] },
+          "max_deadline_us": { "type": "integer", "minimum": 1 },
+          "fallback_verdict": { "enum": ["ALLOW", "FALLBACK", "DENY"] },
+          "reason": { "type": "string" }
+        }
+      }
+    }
+  }
+}

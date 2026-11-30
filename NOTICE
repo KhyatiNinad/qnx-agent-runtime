@@ -1,0 +1,13 @@
+QNX Agent Runtime
+Copyright 2026 QNX Harness Adapter Contributors
+
+This project integrates with the QNX-provided APK package as a separate
+out-of-process HTTP server:
+  - llama.cpp (v0.0.9006-r1, MIT License) — installed via pkgin; provides llama-server
+
+No QNX package binaries are bundled or committed to this repository.
+LLM model weights (*.gguf) are not committed.
+
+Trademark Acknowledgement:
+"QNX" is a descriptive term only. Not affiliated with or endorsed by
+BlackBerry Limited or QNX Software Systems.

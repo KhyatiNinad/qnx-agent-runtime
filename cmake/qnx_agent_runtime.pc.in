@@ -1,0 +1,10 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@/qnx_agent_runtime
+
+Name: qnx_agent_runtime
+Description: QNX Agent Runtime actuation safety and assurance libraries
+Version: 0.3.0
+Libs: -L${libdir} -lactuard_lib -lruntime_assurance -pthread
+Cflags: -I${includedir} -I${includedir}/actuard -I${includedir}/agent-gwd

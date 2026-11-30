@@ -1,0 +1,33 @@
+# QNX 8.0 Starter Security Policy for qnx-agent-runtime (compile with secpolcompile)
+# QNX is a descriptor only. Not affiliated with BlackBerry/QNX.
+
+allow agentd_t self:ability {
+    mem_phys:false
+    spawn_setuid:false
+    setuid:false
+    setgid:false
+};
+
+allow agent_gwd_t self:ability {
+    mem_phys:false
+    spawn_setuid:false
+    setuid:false
+    setgid:false
+};
+
+allow actuard_t self:ability {
+    mem_phys:false
+    spawn_setuid:false
+    setuid:false
+    setgid:false
+};
+
+# Channel IPC access matrix (named channels under /dev/name/local/)
+allow agentd_t agent_gwd_t:channel connect;
+allow agentd_t actuard_t:channel connect;
+allow agentctl_t agent_gwd_t:channel connect;
+allow agentctl_t actuard_t:channel connect;
+allow agent_gwd_t actuard_t:channel connect;
+
+# Strictly isolate direct actuation channel from unprivileged tools
+neverallow decided_t actuard_t:channel connect;
