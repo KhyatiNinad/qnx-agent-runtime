@@ -1,6 +1,7 @@
 // Regression suite for telemetry anomaly detector & policy rule invariants.
 // QNX is a descriptor only. Not affiliated with BlackBerry/QNX.
 
+#include "decision_bridge.h"
 #include "flag_anomaly.h"
 #include "policy_engine.h"
 
@@ -24,6 +25,12 @@ int main() {
     CHECK(policy.evaluate("telemetry_read", "{}", 3).kind == agent_gwd::DecisionKind::DENY);
     policy.load_defaults();
     CHECK(policy.evaluate("telemetry_read", "{}", 0).kind == agent_gwd::DecisionKind::ALLOW);
+
+    // Decision endpoint bridge must fail-closed on unreachable / CRLF endpoints
+    const auto dbr_unreach = agent_gwd::query_decision_endpoint("http://127.0.0.1:1/v1/decisions", "shell_exec", "rm -rf /", 200);
+    CHECK(!dbr_unreach.allow);
+    const auto dbr_crlf = agent_gwd::query_decision_endpoint("http://127.0.0.1:8081/v1\r\nX-Bad: 1", "telemetry_read", "{}", 200);
+    CHECK(!dbr_crlf.allow && dbr_crlf.reason == "DECISION_ENDPOINT_INVALID_URL");
 
     std::cout << "[test_regression] PASSED\n";
     return 0;

@@ -75,6 +75,7 @@ def validate_policy_structure(policy_path: Path) -> int:
     lines = [ln.strip() for ln in policy_path.read_text(encoding="utf-8").splitlines()]
     rules = 0
     seen_rules_key = False
+    restricted_licenses = {"LFM-OPEN-1.0", "LFM-OPEN", "PROPRIETARY", "NON-COMMERCIAL"}
     for ln in lines:
         if not ln or ln.startswith("#"):
             continue
@@ -86,6 +87,11 @@ def validate_policy_structure(policy_path: Path) -> int:
             val = ln.split(":", 1)[1].strip().strip("\"'").upper()
             if val not in {"ALLOW", "DENY", "REQUIRE_APPROVAL"}:
                 print(f"SCHEMA FAILED: invalid action '{val}'", file=sys.stderr)
+                return 1
+        elif ln.startswith("license:") or ln.startswith("- license:"):
+            lic = ln.split(":", 1)[1].strip().strip("\"'").upper()
+            if lic in restricted_licenses or "LFM" in lic:
+                print(f"LICENSE POLICY FAILED: restricted model license {lic!r} blocked", file=sys.stderr)
                 return 1
     if not seen_rules_key or rules == 0:
         print("SCHEMA FAILED: missing 'rules:' or zero rules", file=sys.stderr)

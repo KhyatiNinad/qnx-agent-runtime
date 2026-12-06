@@ -54,7 +54,12 @@ def verify_sbom(root: Path, sbom_path: Path) -> int:
         print(f"ERROR: invalid schema: {sbom.get('schema')!r}", file=sys.stderr)
         return 1
     artifacts = sbom.get("artifacts", [])
+    allow_restricted = bool(sbom.get("allow_restricted_licenses", False))
     for item in artifacts:
+        lic = str(item.get("license", "")).strip()
+        if lic and not allow_restricted and ("LFM" in lic.upper() or "PROPRIETARY" in lic.upper()):
+            print(f"VERIFY FAILED: restricted SPDX license {lic!r} on {item.get('path')}", file=sys.stderr)
+            return 1
         rel = str(item.get("path", ""))
         expected = str(item.get("sha256", ""))
         p = (root / rel).resolve()

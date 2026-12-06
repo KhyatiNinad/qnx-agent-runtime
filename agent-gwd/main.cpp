@@ -1,5 +1,6 @@
 // QNX is a descriptor only. Not affiliated with BlackBerry/QNX.
 #include "audit_logger.h"
+#include "decision_bridge.h"
 #include "policy_engine.h"
 #include "runtime_ipc.h"
 #include "tool_broker.h"
@@ -38,7 +39,7 @@ void on_signal(int) {
 void print_usage(const char* prog) {
     std::cerr << "Usage: " << prog
               << " --policy <path> [--audit <path>] [--audit-max-bytes <N>]"
-              << " [--actuard <ch>] [--heartbeat-ms <ms>] [--drop-privs] [--demo] [--channel <name>]\n"
+              << " [--actuard <ch>] [--heartbeat-ms <ms>] [--decision-endpoint <url>] [--drop-privs] [--demo] [--channel <name>]\n"
               << "   or: " << prog << " --demo [--policy <path>] [--audit <path>]\n";
 }
 
@@ -46,7 +47,8 @@ runtime_ipc::GwIpcReply handle_gw_request(runtime_ipc::GwIpcReq& req,
                                           agent_gwd::ToolBroker& broker,
                                           const agent_gwd::PolicyEngine& policy,
                                           agent_gwd::AuditLogger& audit,
-                                          std::atomic<bool>& kill_engaged) {
+                                          std::atomic<bool>& kill_engaged,
+                                          const std::string& decision_endpoint) {
     runtime_ipc::GwIpcReply reply{};
     reply.version = runtime_ipc::kIpcVersion;
     reply.rule_count = static_cast<std::uint64_t>(policy.rule_count());
@@ -105,6 +107,19 @@ runtime_ipc::GwIpcReply handle_gw_request(runtime_ipc::GwIpcReq& req,
     req.tool_name[sizeof(req.tool_name) - 1] = '\0';
     req.args_summary[sizeof(req.args_summary) - 1] = '\0';
     req.approval_token[sizeof(req.approval_token) - 1] = '\0';
+    if (!decision_endpoint.empty()) {
+        const auto dbr = agent_gwd::query_decision_endpoint(decision_endpoint, req.tool_name, req.args_summary, 2000);
+        if (!dbr.allow) {
+            const auto ae = audit.record(req.tool_name, req.args_summary, req.autonomy_level,
+                                         {agent_gwd::DecisionKind::DENY, dbr.reason});
+            reply.executed = 0;
+            reply.decision_kind = static_cast<std::uint8_t>(agent_gwd::DecisionKind::DENY);
+            reply.audit_count = static_cast<std::uint64_t>(audit.count());
+            std::strncpy(reply.output, ("BLOCKED: " + dbr.reason).c_str(), sizeof(reply.output) - 1);
+            std::strncpy(reply.audit_hash, ae.hash.c_str(), sizeof(reply.audit_hash) - 1);
+            return reply;
+        }
+    }
     const auto res = broker.execute(req.tool_name, req.args_summary, req.autonomy_level, req.approval_token);
     reply.executed = res.executed ? 1 : 0;
     reply.decision_kind = static_cast<std::uint8_t>(res.decision.kind);
@@ -121,6 +136,7 @@ int main(int argc, char* argv[]) {
     std::string audit_path = "agent_gwd_audit.jsonl";
     std::string channel_name = "agent_gwd";
     std::string actuard_channel;
+    std::string decision_endpoint;
     long heartbeat_ms = 1500;
     std::size_t audit_max_bytes = 5 * 1024 * 1024;
     bool drop_privs = false;
@@ -143,6 +159,9 @@ int main(int argc, char* argv[]) {
         } else if (arg == "--actuard") {
             if (i + 1 >= argc) { print_usage(argv[0]); return 2; }
             actuard_channel = argv[++i];
+        } else if (arg == "--decision-endpoint") {
+            if (i + 1 >= argc) { print_usage(argv[0]); return 2; }
+            decision_endpoint = argv[++i];
         } else if (arg == "--heartbeat-ms") {
             if (i + 1 >= argc) { print_usage(argv[0]); return 2; }
             heartbeat_ms = std::atol(argv[++i]);
@@ -288,7 +307,7 @@ int main(int argc, char* argv[]) {
             continue;
         }
 
-        const auto reply = handle_gw_request(buf.req, broker, policy, audit, kill_engaged);
+        const auto reply = handle_gw_request(buf.req, broker, policy, audit, kill_engaged, decision_endpoint);
         (void)MsgReply(rcvid, EOK, &reply, sizeof(reply));
     }
 
@@ -327,7 +346,7 @@ int main(int argc, char* argv[]) {
             got += static_cast<std::size_t>(r);
         }
         if (got == sizeof(req)) {
-            const auto reply = handle_gw_request(req, broker, policy, audit, kill_engaged);
+            const auto reply = handle_gw_request(req, broker, policy, audit, kill_engaged, decision_endpoint);
             const char* wp = reinterpret_cast<const char*>(&reply);
             std::size_t sent = 0;
             while (sent < sizeof(reply)) {
