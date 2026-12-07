@@ -1,9 +1,9 @@
 # qnx-agent-runtime
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
-[![Target: QNX 8.0](https://img.shields.io/badge/Target-QNX%20Neutrino%208.0-green.svg)](#prerequisites)
+[![Target: QNX 8.0](https://img.shields.io/badge/Target-QNX%20OS%208.0-green.svg)](#prerequisites)
 
-**A layered, fail-closed C++17 runtime architecture for hosting autonomous LLM agents safely on QNX Neutrino RTOS 8.0.**
+**A layered, fail-closed C++17 runtime architecture for hosting autonomous LLM agents safely on QNX OS 8.0.**
 
 > **Trademark Notice:** `"QNX"` is a descriptive term only. This project is not affiliated with, sponsored by, or endorsed by BlackBerry Limited or QNX Software Systems.  
 > **Timing Caveat:** All timing figures are QEMU/software-emulation results only. No hardware benchmarks are claimed. Results on real QNX hardware will differ.
