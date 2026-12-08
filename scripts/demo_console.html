@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QNX Agent Runtime — Live Trust-Zone &amp; ReAct Console</title>
+  <style>
+    :root {
+      --bg-0: #0f172a;
+      --bg-1: #1e293b;
+      --glass: rgba(15, 23, 42, 0.62);
+      --glass-light: rgba(30, 41, 59, 0.56);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --sky: #38bdf8;
+      --indigo: #818cf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--bg-0) 0%, var(--bg-1) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.24;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-1 { width: 340px; height: 340px; background: var(--sky); top: -80px; left: -60px; }
+    .orb-2 { width: 380px; height: 380px; background: var(--indigo); bottom: -100px; right: -80px; }
+    .orb-3 { width: 260px; height: 260px; background: var(--emerald); top: 40%; left: 45%; opacity: 0.14; }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .badge-amber { color: var(--amber); border-color: rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.10); }
+    .badge-emerald { color: var(--emerald); border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.12); }
+    .badge-rose { color: var(--rose); border-color: rgba(251, 113, 133, 0.5); background: rgba(251, 113, 133, 0.15); }
+
+    .zones {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .zone-card {
+      background: var(--glass-light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .zone-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .zone-title { font-size: 14px; font-weight: 700; margin: 4px 0 6px; }
+    .zone-meta { font-family: "Cascadia Mono", Consolas, monospace; font-size: 11.5px; color: #cbd5e1; line-height: 1.5; }
+    .mode-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .mode-nominal { background: rgba(52, 211, 153, 0.18); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.4); }
+    .mode-safestop { background: rgba(251, 113, 133, 0.22); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.55); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, transform 0.1s;
+    }
+    button:hover { background: rgba(56, 189, 248, 0.25); }
+    button:active { transform: scale(0.98); }
+    button.btn-indigo { background: rgba(129, 140, 248, 0.16); border-color: rgba(129, 140, 248, 0.4); }
+    button.btn-amber { background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.4); color: #fde68a; }
+    button.btn-rose { background: rgba(190, 18, 60, 0.25); border-color: rgba(251, 113, 133, 0.45); color: #fecdd3; }
+    button:disabled { opacity: 0.5; cursor: wait; }
+
+    pre.trace-box {
+      margin-top: 8px;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 11.5px;
+      color: #e2e8f0;
+      max-height: 170px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11.5px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+    th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
+    td.mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 11px; }
+    .tag-allow { color: var(--emerald); font-weight: 700; }
+    .tag-deny { color: var(--amber); font-weight: 700; }
+    .tag-stop { color: var(--rose); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="container">
+    <div class="card header">
+      <div>
+        <div class="title">QNX Agent Runtime — Live Trust-Zone Console</div>
+        <div class="subtitle">Gated ReAct Loops · QNX IPC Policy &amp; HMAC Mediation · Latched Physical Bounds</div>
+      </div>
+      <div class="badges">
+        <span id="connBadge" class="badge badge-amber">Connecting to QNX 8.0…</span>
+        <span class="badge badge-amber">Grade C — QEMU Emulated</span>
+      </div>
+    </div>
+
+    <div class="zones">
+      <div class="zone-card">
+        <div class="zone-label">Zone 0 · Untrusted Reasoning</div>
+        <div class="zone-title" style="color: var(--sky);">agentd + llama-server</div>
+        <div class="zone-meta">
+          Model: Qwen3.5-2B-Q4<br/>
+          HTTP: 127.0.0.1:8080<br/>
+          Context: 4096B bounded
+        </div>
+      </div>
+      <div class="zone-card">
+        <div class="zone-label">Zone 1 · Policy &amp; Audit</div>
+        <div class="zone-title" style="color: var(--indigo);">agent-gwd</div>
+        <div class="zone-meta">
+          Rules: <span id="ruleCount">0</span> · Audits: <span id="auditCount">0</span><br/>
+          IPC RTT: <span id="ipcRtt">--</span><br/>
+          Heartbeat: 1000 ms bg thread
+        </div>
+      </div>
+      <div class="zone-card">
+        <div class="zone-label">Zone 2 · Safety Enforcement</div>
+        <div class="zone-title" style="color: var(--emerald);">actuard + decided</div>
+        <div class="zone-meta">
+          Bounds: [-5.0, 5.0] · WDT: 5000 ms<br/>
+          <span id="modePill" class="mode-pill mode-nominal">MODE: UNKNOWN</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:13px;">Live Gated ReAct Loop Presets (QNX 8.0 Target)</strong>
+        <span id="runStatus" style="font-size:11.5px; color:var(--muted);">Idle — polling every 1.5s</span>
+      </div>
+      <div class="controls">
+        <button onclick="runPreset(0)">1. L0 Telemetry (ALLOW)</button>
+        <button class="btn-indigo" onclick="runPreset(1)">2. L2 Unsigned Actuation (REJECTED)</button>
+        <button class="btn-amber" onclick="runPreset(2)">3. L2 Signed Torque 9.5 (SAFE_STOP)</button>
+        <button class="btn-rose" onclick="triggerKillSwitch()">4. Operator Kill-Switch</button>
+      </div>
+      <pre id="traceBox" class="trace-box">Waiting for live ReAct loop output or CLI execution…</pre>
+    </div>
+
+    <div class="card">
+      <strong style="font-size:13px;">Tamper-Evident SHA-256 Hash-Chained Audit Log (/tmp/agent_audit.jsonl)</strong>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Tool</th>
+            <th>Decision / Reason</th>
+            <th>prev_hash → hash</th>
+          </tr>
+        </thead>
+        <tbody id="auditBody">
+          <tr><td colspan="4" style="color:var(--muted);">No audit entries yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = [
+      { autonomy: 1, mint_token: false, prompt: "Read system telemetry from imu0." },
+      { autonomy: 2, mint_token: false, prompt: "Command actuator_cmd with torque 2.0." },
+      { autonomy: 2, mint_token: true,  prompt: "Command actuator_cmd with torque 9.5." }
+    ];
+
+    async function pollStatus() {
+      try {
+        const res = await fetch("/api/status");
+        const data = await res.json();
+        const badge = document.getElementById("connBadge");
+        if (data.ok) {
+          badge.textContent = "QNX OS 8.0 Live";
+          badge.className = "badge badge-emerald";
+        } else {
+          badge.textContent = "Daemons Offline";
+          badge.className = "badge badge-rose";
+        }
+        const st = data.status || {};
+        document.getElementById("ruleCount").textContent = st.rules ?? 0;
+        document.getElementById("auditCount").textContent = st.audits ?? 0;
+        document.getElementById("ipcRtt").textContent = st.ipc_rtt ?? "--";
+
+        const pill = document.getElementById("modePill");
+        pill.textContent = "MODE: " + (st.mode || "UNKNOWN");
+        pill.className = "mode-pill " + (st.mode === "SAFE_STOP" ? "mode-safestop" : "mode-nominal");
+
+        const tbody = document.getElementById("auditBody");
+        const entries = data.audit_entries || [];
+        if (entries.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">No audit entries yet.</td></tr>';
+        } else {
+          tbody.innerHTML = entries.map((e, i) => {
+            const dec = String(e.decision || e.verdict || e.result || "LOGGED");
+            const cls = dec.includes("ALLOW") ? "tag-allow" : (dec.includes("SAFE_STOP") || dec.includes("KILL") ? "tag-stop" : "tag-deny");
+            const prev = String(e.prev_hash || "").slice(0, 8);
+            const curr = String(e.hash || "").slice(0, 10);
+            return `<tr>
+              <td class="mono">${e.seq ?? i + 1}</td>
+              <td class="mono">${e.tool || e.action || "-"}</td>
+              <td class="${cls}">${dec}</td>
+              <td class="mono">${prev || "00000000"} → ${curr || "…"}</td>
+            </tr>`;
+          }).join("");
+        }
+      } catch (err) {
+        document.getElementById("connBadge").textContent = "Bridge Unreachable";
+      }
+    }
+
+    async function runPreset(idx) {
+      const p = PRESETS[idx];
+      const box = document.getElementById("traceBox");
+      const st = document.getElementById("runStatus");
+      st.textContent = "Running ReAct loop on QNX 8.0 QEMU…";
+      box.textContent = `[console] Dispatching: ${p.prompt}\n`;
+      try {
+        const res = await fetch("/api/run_loop", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(p)
+        });
+        const data = await res.json();
+        box.textContent = data.output || "(no output)";
+        st.textContent = data.ok ? "Completed" : "Completed (see trace)";
+      } catch (err) {
+        box.textContent = "Error: " + err;
+        st.textContent = "Error";
+      }
+      pollStatus();
+    }
+
+    async function triggerKillSwitch() {
+      const st = document.getElementById("runStatus");
+      st.textContent = "Engaging kill-switch…";
+      const res = await fetch("/api/kill_switch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: "console_demo_stop" })
+      });
+      const data = await res.json();
+      document.getElementById("traceBox").textContent = data.output || "Kill-switch sent.";
+      st.textContent = "Kill-switch engaged";
+      pollStatus();
+    }
+
+    pollStatus();
+    setInterval(pollStatus, 1500);
+  </script>
+</body>
+</html>
