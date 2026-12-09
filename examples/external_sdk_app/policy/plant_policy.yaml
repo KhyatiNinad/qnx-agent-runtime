@@ -1,0 +1,14 @@
+version: "1.0"
+policy_id: "external-sdk-plant-policy-v1"
+description: "Sample L0-L2 policy for external_sdk_app"
+
+rules:
+  - tool: "valve_sensor"
+    min_level: "L0"
+    decision: "ALLOW"
+    reason: "Read-only valve sensor telemetry permitted at L0+."
+
+  - tool: "valve_actuate"
+    min_level: "L2"
+    decision: "REQUIRE_APPROVAL"
+    reason: "Valve actuation requires HMAC approval token at L2+."

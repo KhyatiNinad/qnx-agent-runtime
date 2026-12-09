@@ -1,0 +1,24 @@
+version: "1.0"
+policy_id: "complex-plant-supervisor-policy-v1"
+description: "L0-L2 policy matching examples/agents/complex_plant_supervisor/"
+
+rules:
+  - tool: "telemetry_read"
+    min_level: "L0"
+    decision: "ALLOW"
+    reason: "Read-only system telemetry permitted at L0+."
+
+  - tool: "query_sensor"
+    min_level: "L0"
+    decision: "ALLOW"
+    reason: "Read-only sensor queries permitted at L0+."
+
+  - tool: "flag_anomaly"
+    min_level: "L1"
+    decision: "ALLOW"
+    reason: "Anomaly flagging permitted at L1+."
+
+  - tool: "actuator_cmd"
+    min_level: "L2"
+    decision: "REQUIRE_APPROVAL"
+    reason: "Actuator commands require single-use HMAC approval token at L2+."

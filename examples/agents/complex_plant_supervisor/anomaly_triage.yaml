@@ -1,0 +1,38 @@
+# Complex Example — Sub-Agent 2: L1 Bounded Anomaly Triage
+# Can run standalone OR be delegated to by plant_supervisor.yaml
+
+version: "1.0"
+agent_id: "anomaly-triage"
+pattern: "react"
+
+llm:
+  server_url: "http://127.0.0.1:8080"
+  model: "Qwen3.5-2B-UD-Q4_K_XL.gguf"
+  max_tokens: 256
+  temperature: 0.0
+
+security:
+  trust_zone: "zone0"
+  autonomy_level: "L1"
+  gateway_channel: "agent_gwd"
+
+budgets:
+  max_steps: 4
+  deadline_ms: 8000
+  context_bytes: 4096
+
+system_prompt: "Evaluate sensor readings for thermal or vibration anomalies and flag operator alerts when thresholds are exceeded."
+
+tools:
+  - name: "query_sensor"
+    domain: "telemetry"
+    priority: 85
+    description: "Read the latest value from a named physical sensor"
+    parameters_schema: '{"type":"object","properties":{"sensor":{"type":"string"}},"required":["sensor"]}'
+
+  - name: "flag_anomaly"
+    domain: "diagnostics"
+    priority: 95
+    min_autonomy: "L1"
+    description: "Flag a detected anomaly for operator review"
+    parameters_schema: '{"type":"object","properties":{"summary":{"type":"string"}},"required":["summary"]}'

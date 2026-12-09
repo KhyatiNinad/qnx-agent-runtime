@@ -4,7 +4,7 @@ libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
 includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@/qnx_agent_runtime
 
 Name: qnx_agent_runtime
-Description: QNX Agent Runtime actuation safety and assurance libraries
-Version: 0.3.0
-Libs: -L${libdir} -lactuard_lib -lruntime_assurance -pthread
-Cflags: -I${includedir} -I${includedir}/actuard -I${includedir}/agent-gwd
+Description: QNX Agent Runtime SDK — bounded ReAct/YAML agents, policy gateway, actuation guard, and runtime assurance
+Version: 0.4.0
+Libs: -L${libdir} -lagentd_lib -lagent_gwd_lib -lactuard_lib -ldecided_lib -lruntime_assurance -pthread
+Cflags: -I${includedir} -I${includedir}/agentd -I${includedir}/agent-gwd -I${includedir}/actuard -I${includedir}/decided -I${includedir}/runtime_assurance -I${includedir}/telemetry

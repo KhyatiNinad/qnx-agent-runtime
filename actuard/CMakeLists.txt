@@ -11,7 +11,11 @@ add_library(actuard_lib STATIC
     mode_machine.cpp
     watchdog.cpp
 )
-target_include_directories(actuard_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+add_library(qnx_agent_runtime::actuard ALIAS actuard_lib)
+target_include_directories(actuard_lib PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/qnx_agent_runtime/actuard>
+)
 target_link_libraries(actuard_lib PUBLIC Threads::Threads)
 if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
     target_compile_definitions(actuard_lib PRIVATE _QNX_SOURCE)

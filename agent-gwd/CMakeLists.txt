@@ -10,7 +10,11 @@ add_library(agent_gwd_lib STATIC
     audit_logger.cpp
     decision_bridge.cpp
 )
-target_include_directories(agent_gwd_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+add_library(qnx_agent_runtime::agent_gwd ALIAS agent_gwd_lib)
+target_include_directories(agent_gwd_lib PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/qnx_agent_runtime/agent-gwd>
+)
 if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
     target_compile_definitions(agent_gwd_lib PRIVATE _QNX_SOURCE)
     target_link_libraries(agent_gwd_lib PUBLIC socket)

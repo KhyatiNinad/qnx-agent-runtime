@@ -1,0 +1,37 @@
+# Complex Example — Sub-Agent 1: L0 Read-Only Sensor Diagnostics
+# Can run standalone OR be delegated to by plant_supervisor.yaml
+
+version: "1.0"
+agent_id: "sensor-diagnostics"
+pattern: "tool_calling"
+
+llm:
+  server_url: "http://127.0.0.1:8080"
+  model: "Qwen3.5-2B-UD-Q4_K_XL.gguf"
+  max_tokens: 192
+  temperature: 0.0
+
+security:
+  trust_zone: "zone0"
+  autonomy_level: "L0"
+  gateway_channel: "agent_gwd"
+
+budgets:
+  max_steps: 2
+  deadline_ms: 4000
+  context_bytes: 4096
+
+system_prompt: "Inspect the requested physical sensors and system telemetry. Report raw readings without proposing actuation."
+
+tools:
+  - name: "telemetry_read"
+    domain: "telemetry"
+    priority: 95
+    description: "Read QNX system telemetry (CPU, temperature)"
+    parameters_schema: '{"type":"object","properties":{"channel":{"type":"string"}},"required":["channel"]}'
+
+  - name: "query_sensor"
+    domain: "telemetry"
+    priority: 90
+    description: "Read the latest value from a named physical sensor"
+    parameters_schema: '{"type":"object","properties":{"sensor":{"type":"string"}},"required":["sensor"]}'

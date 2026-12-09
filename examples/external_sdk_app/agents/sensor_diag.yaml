@@ -1,0 +1,28 @@
+version: "1.0"
+agent_id: "valve-diag"
+pattern: "tool_calling"
+
+llm:
+  server_url: "http://127.0.0.1:8080"
+  model: "Qwen3.5-2B-UD-Q4_K_XL.gguf"
+  max_tokens: 192
+  temperature: 0.0
+
+security:
+  trust_zone: "zone0"
+  autonomy_level: "L0"
+  gateway_channel: "agent_gwd"
+
+budgets:
+  max_steps: 2
+  deadline_ms: 4000
+  context_bytes: 4096
+
+system_prompt: "Inspect the requested valve sensor channel and return a concise diagnostic summary."
+
+tools:
+  - name: "valve_sensor"
+    domain: "telemetry"
+    priority: 95
+    description: "Read external hydraulic valve pressure and temperature"
+    parameters_schema: '{"type":"object","properties":{"channel":{"type":"string"}},"required":["channel"]}'

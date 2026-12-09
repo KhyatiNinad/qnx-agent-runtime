@@ -4,23 +4,23 @@
 namespace agent_gwd {
 
 ToolBroker::ToolBroker(PolicyEngine& policy, AuditLogger& audit)
-    : policy_(policy), audit_(audit) {
-    register_tool("telemetry_read", [](const std::string& args) {
-        return "telemetry snapshot [" + args + "]: cpu=12%, temp=41.2C";
-    });
-    register_tool("query_sensor", [](const std::string& args) {
-        return "sensor reading [" + args + "]: value=1.82, unit=m/s, status=NOMINAL";
-    });
-    register_tool("flag_anomaly", [](const std::string& args) {
-        return "anomaly flagged [" + args + "]: severity=MEDIUM, routed=operator";
-    });
-    register_tool("actuator_cmd", [](const std::string& args) {
-        return "actuator command dispatched [" + args + "]";
-    });
-}
+    : policy_(policy), audit_(audit) {}
 
 void ToolBroker::register_tool(const std::string& name, ToolHandler handler) {
     handlers_[name] = std::move(handler);
+}
+
+bool ToolBroker::has_tool(const std::string& name) const {
+    return handlers_.find(name) != handlers_.end();
+}
+
+std::vector<std::string> ToolBroker::registered_tools() const {
+    std::vector<std::string> out;
+    out.reserve(handlers_.size());
+    for (const auto& kv : handlers_) {
+        out.push_back(kv.first);
+    }
+    return out;
 }
 
 ToolResult ToolBroker::execute(const std::string& tool_name,
@@ -72,6 +72,21 @@ ToolResult ToolBroker::execute(const std::string& tool_name,
     result.executed = true;
     result.output = it->second(args_summary);
     return result;
+}
+
+void register_demo_plant_tools(ToolBroker& broker) {
+    broker.register_tool("telemetry_read", [](const std::string& args) {
+        return "telemetry snapshot [" + args + "]: cpu=12%, temp=41.2C";
+    });
+    broker.register_tool("query_sensor", [](const std::string& args) {
+        return "sensor reading [" + args + "]: value=1.82, unit=m/s, status=NOMINAL";
+    });
+    broker.register_tool("flag_anomaly", [](const std::string& args) {
+        return "anomaly flagged [" + args + "]: severity=MEDIUM, routed=operator";
+    });
+    broker.register_tool("actuator_cmd", [](const std::string& args) {
+        return "actuator command dispatched [" + args + "]";
+    });
 }
 
 } // namespace agent_gwd

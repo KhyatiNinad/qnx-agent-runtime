@@ -1,0 +1,38 @@
+version: "1.0"
+agent_id: "plant-supervisor"
+pattern: "supervisor"
+
+llm:
+  server_url: "http://127.0.0.1:8080"
+  model: "Qwen3.5-2B-UD-Q4_K_XL.gguf"
+  max_tokens: 256
+  temperature: 0.0
+
+security:
+  trust_zone: "zone0"
+  autonomy_level: "L2"
+  approval_mode: "hmac_nonce"
+  gateway_channel: "agent_gwd"
+  actuard_channel: "actuard"
+
+budgets:
+  max_steps: 6
+  deadline_ms: 15000
+  context_bytes: 4096
+
+system_prompt: "Delegate sensor inspection first, then command valve actuation only if safe."
+
+tools:
+  - name: "valve_actuate"
+    domain: "actuation"
+    priority: 100
+    min_autonomy: "L2"
+    requires_approval: true
+    actuard_guarded: true
+    description: "Command hydraulic valve opening [0..100%]"
+    parameters_schema: '{"type":"object","properties":{"percent":{"type":"number"}},"required":["percent"]}'
+
+sub_agents:
+  - id: "valve-diag"
+    config: "./sensor_diag.yaml"
+    description: "Delegate read-only hydraulic valve sensor inspection to L0 diagnostics sub-agent."

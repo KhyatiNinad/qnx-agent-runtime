@@ -3,7 +3,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Target: QNX OS 8.0](https://img.shields.io/badge/Target-QNX%20OS%208.0-green.svg)](#prerequisites)
 
-**A layered, fail-closed C++17 runtime architecture for hosting autonomous ReAct LLM agents safely on QNX OS 8.0.**
+**A lightweight, fail-closed C++17 Agent Runtime SDK for building secure, policy-gated, composable AI agents on QNX OS 8.0.**
 
 ---
 
@@ -121,7 +121,30 @@ python3 supply_chain/sbom_verify.py verify /tmp/sbom.json --root build/host-rele
 python3 scripts/demo_ui_server.py --port 3005 --ssh-port 2222
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [sandbox/secpol_runtime.secpol](sandbox/secpol_runtime.secpol) for full trust-zone and secpol design.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md), [docs/codelab.md](docs/codelab.md), and [sandbox/secpol_runtime.secpol](sandbox/secpol_runtime.secpol) for full SDK, trust-zone, and secpol details.
+
+---
+
+## Using as an SDK & Example Agents
+
+`qnx-agent-runtime` exports CMake targets (`qnx_agent_runtime::sdk`, `::agentd`, `::agent_gwd`, `::actuard`, `::decided`, `::runtime_assurance`) and `pkg-config` (`qnx_agent_runtime.pc`):
+
+```bash
+cmake --install build/host-release --prefix /tmp/qnx_sdk_install
+```
+
+- **External Tools + Context Tagging (`ToolSpec`):** Register C++ tools in your own app with `domain`, `summary`, `priority` (for `ContextBuilder`'s 4096-byte budget), `L0`–`L3` autonomy, and `actuard` bounds.
+- **Separate-YAML Agents & Sub-Agents (`agentd --config`):** Define `react`, `tool_calling`, or `supervisor` agents in standalone `*.yaml` files (`policy/schema/agent.schema.json`). Supervisor YAMLs reference child sub-agent YAMLs by path with automatic cycle detection, privilege attenuation (`effective_autonomy = min(parent, child)`), and budget inheritance.
+
+### Ready-to-Run Examples (`examples/`)
+
+| Example | Pattern | What It Demonstrates |
+|---|---|---|
+| **Simple Agent:** [examples/agents/simple_telemetry_agent.yaml](examples/agents/simple_telemetry_agent.yaml) | `tool_calling` (`L0`) | Minimal single-file YAML agent that reads QNX system/IMU telemetry (`agentd --config examples/agents/simple_telemetry_agent.yaml --prompt "Read telemetry from imu0"`) |
+| **Complex Multi-Agent:** [examples/agents/complex_plant_supervisor/plant_supervisor.yaml](examples/agents/complex_plant_supervisor/plant_supervisor.yaml) | `supervisor` (`L2`) + 2 sub-agents | Parent `L2` supervisor orchestrating two separate-YAML sub-agents (`L0` [sensor_diagnostics.yaml](examples/agents/complex_plant_supervisor/sensor_diagnostics.yaml) + `L1` [anomaly_triage.yaml](examples/agents/complex_plant_supervisor/anomaly_triage.yaml)) and gating `L2` `actuator_cmd` with HMAC + `actuard` |
+| **External C++ SDK App:** [examples/external_sdk_app/main.cpp](examples/external_sdk_app/main.cpp) | CMake `find_package(qnx_agent_runtime)` | Standalone C++17 app outside the repo linking `qnx_agent_runtime::sdk`, registering custom context-tagged tools (`valve_sensor`, `valve_actuate`), and running a YAML supervisor + sub-agent |
+
+- **Hands-On Codelab:** Follow [docs/codelab.md](docs/codelab.md) and [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md).
 
 ---
 

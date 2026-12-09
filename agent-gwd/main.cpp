@@ -202,6 +202,7 @@ int main(int argc, char* argv[]) {
 
     agent_gwd::AuditLogger audit(audit_path, audit_max_bytes, 3);
     agent_gwd::ToolBroker broker(policy, audit);
+    agent_gwd::register_demo_plant_tools(broker);
     std::atomic<bool> kill_engaged{false};
 
     if (run_demo) {
