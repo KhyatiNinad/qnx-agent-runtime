@@ -7,7 +7,7 @@
 
 ## Step 1: Build, Test, and Install the SDK
 
-From the `entry-05-agent-runtime` root on WSL2:
+From the `qnx-agent-runtime` repository root on WSL2:
 ```bash
 cmake --preset host-release
 cmake --build build/host-release -j

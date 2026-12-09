@@ -100,7 +100,7 @@ sub_agents:
 - **Single-Use HMAC Tokens (`L2`/`L3`):** Tools marked `REQUIRE_APPROVAL` require a compact HMAC-SHA256 token minted via `agent_gwd::ApprovalVerifier::mint_compact_token(key, tool_name, nonce, ttl_sec)`. Replayed tokens are rejected (`APPROVAL_TOKEN_NONCE_REPLAYED`).
 - **External Risk Endpoint (`--decision-endpoint`):** `agent-gwd` can query an external HTTP endpoint (`DecisionBridge`) before executing any tool and fails closed on timeout or unsafe classification.
 
-See [examples/external_sdk_app](file:///c:/SKAN/qnx-harness-adapter/hackathon-entry/entry-05-agent-runtime/examples/external_sdk_app/main.cpp) for a complete working reference, or follow [docs/codelab.md](codelab.md).
+See [examples/external_sdk_app](../examples/external_sdk_app/main.cpp) for a complete working reference, or follow [docs/codelab.md](codelab.md).
 
 ---
 
