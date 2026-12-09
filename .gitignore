@@ -76,3 +76,6 @@ __pycache__/
 build/
 build-*/
 *.jsonl
+
+# Generated video/image submission assets
+submissions/

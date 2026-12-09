@@ -83,7 +83,7 @@ For full step-by-step instructions on installing WSL2, QNX SDP 8.0, QEMU/KVM, bo
 ### Host Release & Sanitizer Presets
 
 ```bash
-# Release build + all 6 CTest suites
+# Release build + all 7 CTest suites
 cmake --preset host-release
 cmake --build build/host-release -j
 ctest --test-dir build/host-release --output-on-failure
@@ -126,6 +126,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DEVELOPER_GUIDE.md](docs
 ---
 
 ## Using as an SDK & Example Agents
+
+![Declarative YAML Agents and C++17 SDK Composition](docs/img/yaml-sdk-composition.svg)
 
 `qnx-agent-runtime` exports CMake targets (`qnx_agent_runtime::sdk`, `::agentd`, `::agent_gwd`, `::actuard`, `::decided`, `::runtime_assurance`) and `pkg-config` (`qnx_agent_runtime.pc`):
 
