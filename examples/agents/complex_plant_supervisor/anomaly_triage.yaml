@@ -18,7 +18,7 @@ security:
 
 budgets:
   max_steps: 4
-  deadline_ms: 8000
+  deadline_ms: 45000
   context_bytes: 4096
 
 system_prompt: "Evaluate sensor readings for thermal or vibration anomalies and flag operator alerts when thresholds are exceeded."

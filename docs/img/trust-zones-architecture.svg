@@ -185,12 +185,12 @@
     <text x="30" y="41" font-size="13" font-weight="700" fill="#92400e">QNX Kernel Isolation</text>
     <text x="30" y="60" font-size="11" fill="#78350f">secpol + procmgr_ability</text>
 
-    <text x="246" y="39" font-size="12.5" font-weight="700" fill="#0f172a">Starter Type Domains &amp; Channel Allow-Lists (sandbox/secpol_runtime.secpol)</text>
-    <text x="246" y="60" font-size="11.5" font-family="'Cascadia Mono', Consolas, monospace" fill="#1e293b">
-      allow agentd_t agent_gwd_t:channel connect;  |  allow agent_gwd_t actuard_t:channel connect;  |  neverallow decided_t actuard_t:channel connect;
+    <text x="246" y="36" font-size="12.5" font-weight="700" fill="#0f172a">Starter Type Domains &amp; Channel Allow-Lists (sandbox/secpol_runtime.secpol)</text>
+    <text x="246" y="57" font-size="11" font-family="'Cascadia Mono', Consolas, monospace" fill="#1e293b">
+      allow agentd_t agent_gwd_t:channel connect;  |  allow agent_gwd_t actuard_t:channel connect;
     </text>
-    <text x="246" y="78" font-size="11" fill="#64748b">
-      Privilege drop (--drop-privs): procmgr_ability(PROCMGR_ADN_NONROOT | PROCMGR_AOP_DENY) + setgid/setuid before IPC loop.
+    <text x="246" y="76" font-size="11" fill="#64748b">
+      <tspan font-family="'Cascadia Mono', Consolas, monospace" fill="#be123c" font-weight="600">neverallow decided_t actuard_t:channel connect;</tspan>  ·  Privilege drop (--drop-privs): procmgr_ability + setgid/setuid
     </text>
   </g>
 

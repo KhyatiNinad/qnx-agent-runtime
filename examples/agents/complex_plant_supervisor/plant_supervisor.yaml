@@ -26,7 +26,7 @@ security:
 
 budgets:
   max_steps: 6
-  deadline_ms: 15000
+  deadline_ms: 90000
   context_bytes: 4096
 
 system_prompt: "Always delegate sensor inspection to sensor-diagnostics first, escalate anomalies via anomaly-triage, and only issue bounded actuator_cmd when safe."

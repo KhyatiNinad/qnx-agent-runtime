@@ -19,7 +19,7 @@ security:
 
 budgets:
   max_steps: 2
-  deadline_ms: 5000
+  deadline_ms: 30000
   context_bytes: 4096
 
 system_prompt: "You are a read-only QNX telemetry inspector. Read the requested sensor or system channel and summarize concisely."

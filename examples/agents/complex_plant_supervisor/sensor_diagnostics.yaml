@@ -18,7 +18,7 @@ security:
 
 budgets:
   max_steps: 2
-  deadline_ms: 4000
+  deadline_ms: 30000
   context_bytes: 4096
 
 system_prompt: "Inspect the requested physical sensors and system telemetry. Report raw readings without proposing actuation."
