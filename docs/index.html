@@ -27,10 +27,8 @@
                   environment="web"
                   feedback-link="https://github.com/KhyatiNinad/qnx-agent-runtime/issues">
     
-      <google-codelab-step label="1. Overview &amp; Architecture" duration="3">
-        <p>In this codelab, you will build a safety-gated, multi-agent C++17 application using <strong><code>qnx-agent-runtime</code></strong> (<code>qnx_agent_runtime::sdk</code>) and deploy it onto <strong>QNX OS 8.0 (</strong></p>
-<p><strong><code>x86_64</code></strong></p>
-<p><strong> QEMU)</strong> against QNX&#39;s official <code>llama.cpp</code> APK (<code>llama-server :8080</code>).</p>
+      <google-codelab-step label="Overview &amp; Architecture" duration="3">
+        <p>In this codelab, you will build a safety-gated, multi-agent C++17 application using <strong><code>qnx-agent-runtime</code></strong> (<code>qnx_agent_runtime::sdk</code>) and deploy it onto <strong>QNX OS 8.0 (<code>x86_64</code> QEMU)</strong> against QNX&#39;s official <code>llama.cpp</code> APK (<code>llama-server :8080</code>).</p>
 <p class="image-container"><img alt="Three-Zone Trust and QNX IPC Isolation Architecture" src="img/404aecba04d356e2.svg"></p>
 <p><strong>What you will accomplish:</strong></p>
 <ol type="1">
@@ -45,7 +43,7 @@
 
       </google-codelab-step>
     
-      <google-codelab-step label="2. Build, Test, and Install the SDK" duration="5">
+      <google-codelab-step label="Build, Test, and Install the SDK" duration="5">
         <p>From the <code>qnx-agent-runtime</code> repository root on Ubuntu / WSL2:</p>
 <pre><code language="language-bash" class="language-bash">cmake --preset host-release
 cmake --build build/host-release -j
@@ -57,7 +55,7 @@ cmake --install build/host-release --prefix /tmp/qnx_sdk_install
 
       </google-codelab-step>
     
-      <google-codelab-step label="3. Inspect &amp; Build the External Consumer C&#43;&#43; App" duration="5">
+      <google-codelab-step label="Inspect &amp; Build the External Consumer C&#43;&#43; App" duration="5">
         <p class="image-container"><img alt="YAML and C++17 SDK Composition" src="img/3bb2c9a21e2d5190.svg"></p>
 <p>The standalone consumer project at <code>examples/external_sdk_app/</code> lives completely outside the SDK&#39;s build tree:</p>
 <ul>
@@ -82,7 +80,7 @@ cmake --build /tmp/ext_sdk_build -j
 
       </google-codelab-step>
     
-      <google-codelab-step label="4. Review Separate-YAML Sub-Agent &amp; Supervisor Configs" duration="4">
+      <google-codelab-step label="Review Separate-YAML Sub-Agent &amp; Supervisor Configs" duration="4">
         <ol type="1">
 <li><strong>Sub-Agent (</strong><strong><code>examples/external_sdk_app/agents/sensor_diag.yaml</code></strong><strong>):</strong><ul>
 <li><code>pattern: "tool_calling"</code>, <code>autonomy_level: "L0"</code>, <code>max_steps: 2</code>, only exposes <code>valve_sensor</code>.</li>
@@ -100,7 +98,7 @@ cmake --build /tmp/ext_sdk_build -j
 
       </google-codelab-step>
     
-      <google-codelab-step label="5. Sign the Policy YAML &amp; Verify Under Sanitizers" duration="5">
+      <google-codelab-step label="Sign the Policy YAML &amp; Verify Under Sanitizers" duration="5">
         <p>Sign the policy bundle with HMAC-SHA256:</p>
 <pre><code language="language-bash" class="language-bash">export QNX_POLICY_HMAC_KEY=&#34;demo-32-byte-hmac-key-for-qnx-rt&#34;
 python3 policy/policy_signer.py validate examples/external_sdk_app/policy/plant_policy.yaml
@@ -115,7 +113,7 @@ ctest --test-dir build/host-asan --output-on-failure
 
       </google-codelab-step>
     
-      <google-codelab-step label="6. Cross-Compile &amp; Run on QNX OS 8.0 QEMU" duration="8">
+      <google-codelab-step label="Cross-Compile &amp; Run on QNX OS 8.0 QEMU" duration="8">
         <p class="image-container"><img alt="QNX Agent Runtime Deployment Topology" src="img/2df21c07c37e7901.svg"></p>
 <ol type="1">
 <li><strong>Cross-compile and install the SDK into a QNX staging prefix:</strong><pre><code language="language-bash" class="language-bash">source ~/qnx800/qnxsdp-env.sh
