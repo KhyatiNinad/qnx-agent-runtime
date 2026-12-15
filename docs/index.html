@@ -1,0 +1,167 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>Build &amp; Run a Safety-Gated Multi-Agent App with QNX Agent Runtime SDK</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="qnx-agent-runtime-codelab"
+                  title="Build &amp; Run a Safety-Gated Multi-Agent App with QNX Agent Runtime SDK"
+                  environment="web"
+                  feedback-link="https://github.com/KhyatiNinad/qnx-agent-runtime/issues">
+    
+      <google-codelab-step label="1. Overview &amp; Architecture" duration="3">
+        <p>In this codelab, you will build a safety-gated, multi-agent C++17 application using <strong><code>qnx-agent-runtime</code></strong> (<code>qnx_agent_runtime::sdk</code>) and deploy it onto <strong>QNX OS 8.0 (</strong></p>
+<p><strong><code>x86_64</code></strong></p>
+<p><strong> QEMU)</strong> against QNX&#39;s official <code>llama.cpp</code> APK (<code>llama-server :8080</code>).</p>
+<p class="image-container"><img alt="Three-Zone Trust and QNX IPC Isolation Architecture" src="img/404aecba04d356e2.svg"></p>
+<p><strong>What you will accomplish:</strong></p>
+<ol type="1">
+<li>Build, test, and install <code>qnx-agent-runtime</code> as a reusable CMake package (<code>find_package(qnx_agent_runtime)</code>).</li>
+<li>Inspect an external C++17 consumer app (<code>examples/external_sdk_app/</code>) with <code>ToolSpec</code> context priority tags (<code>4096</code>-byte ceiling).</li>
+<li>Compose a <code>supervisor</code> YAML agent delegating read-only telemetry to a separate-YAML <code>L0</code> sub-agent.</li>
+<li>Sign <code>policy.yaml</code> with HMAC-SHA256 and run host sanitizer tests (<code>host-asan-ubsan</code>).</li>
+<li>Cross-compile for QNX OS 8.0 and verify fail-closed <code>APPROVAL_REJECTED</code> / <code>SAFE_STOP</code> execution live against <code>llama-server</code>.</li>
+</ol>
+<p class="image-container"><img alt="Gated ReAct Loop and Fail-Closed Escalation Flow" src="img/501fd1433e9f5aa7.svg"></p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="2. Build, Test, and Install the SDK" duration="5">
+        <p>From the <code>qnx-agent-runtime</code> repository root on Ubuntu / WSL2:</p>
+<pre><code language="language-bash" class="language-bash">cmake --preset host-release
+cmake --build build/host-release -j
+ctest --test-dir build/host-release --output-on-failure
+cmake --install build/host-release --prefix /tmp/qnx_sdk_install
+</code></pre>
+<p>Verify <code>/tmp/qnx_sdk_install/lib/cmake/qnx_agent_runtime/qnx_agent_runtimeConfig.cmake</code> and headers under <code>/tmp/qnx_sdk_install/include/qnx_agent_runtime/</code> exist.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="3. Inspect &amp; Build the External Consumer C&#43;&#43; App" duration="5">
+        <p class="image-container"><img alt="YAML and C++17 SDK Composition" src="img/3bb2c9a21e2d5190.svg"></p>
+<p>The standalone consumer project at <code>examples/external_sdk_app/</code> lives completely outside the SDK&#39;s build tree:</p>
+<ul>
+<li><code>examples/external_sdk_app/CMakeLists.txt</code> uses <code>find_package(qnx_agent_runtime REQUIRED)</code> and links <code>qnx_agent_runtime::sdk</code>.</li>
+<li><code>examples/external_sdk_app/main.cpp</code> wires: <ol type="1">
+<li><code>PolicyEngine</code> + <code>AuditLogger</code> + <code>ToolBroker</code></li>
+<li><code>AgentRunner</code> attached to the in-process <code>ToolBroker</code></li>
+<li>Two context-tagged external tools via <code>agentd::ToolSpec</code>: <ul>
+<li><code>valve_sensor</code> (<code>domain: "telemetry"</code>, <code>priority: 95</code>, <code>L0</code>)</li>
+<li><code>valve_actuate</code> (<code>domain: "actuation"</code>, <code>priority: 100</code>, <code>L2</code>, <code>requires_approval: true</code>, <code>actuard_guarded: true</code>)</li>
+</ul>
+</li>
+</ol>
+</li>
+</ul>
+<p>Build it against your installed SDK:</p>
+<pre><code language="language-bash" class="language-bash">cmake -S examples/external_sdk_app -B /tmp/ext_sdk_build \
+  -DCMAKE_PREFIX_PATH=/tmp/qnx_sdk_install
+cmake --build /tmp/ext_sdk_build -j
+</code></pre>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="4. Review Separate-YAML Sub-Agent &amp; Supervisor Configs" duration="4">
+        <ol type="1">
+<li><strong>Sub-Agent (</strong><strong><code>examples/external_sdk_app/agents/sensor_diag.yaml</code></strong><strong>):</strong><ul>
+<li><code>pattern: "tool_calling"</code>, <code>autonomy_level: "L0"</code>, <code>max_steps: 2</code>, only exposes <code>valve_sensor</code>.</li>
+<li>Test standalone with <code>agentd --config examples/external_sdk_app/agents/sensor_diag.yaml --prompt "Read channel ch0"</code>.</li>
+</ul>
+</li>
+<li><strong>Parent Supervisor (</strong><strong><code>examples/external_sdk_app/agents/plant_supervisor.yaml</code></strong><strong>):</strong><ul>
+<li><code>pattern: "supervisor"</code>, <code>autonomy_level: "L2"</code>, exposes <code>valve_actuate</code> and references <code>./sensor_diag.yaml</code> under <code>sub_agents</code>.</li>
+</ul>
+</li>
+</ol>
+<aside class="special"><p><strong>Fail-Closed Composition: </strong><code>AgentConfig::load_from_file()</code> enforces cycle detection, privilege attenuation (<code>min(parent, child)</code>), and budget inheritance automatically so a sub-agent can never escalate above its parent.</p>
+</aside>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="5. Sign the Policy YAML &amp; Verify Under Sanitizers" duration="5">
+        <p>Sign the policy bundle with HMAC-SHA256:</p>
+<pre><code language="language-bash" class="language-bash">export QNX_POLICY_HMAC_KEY=&#34;demo-32-byte-hmac-key-for-qnx-rt&#34;
+python3 policy/policy_signer.py validate examples/external_sdk_app/policy/plant_policy.yaml
+python3 policy/policy_signer.py sign examples/external_sdk_app/policy/plant_policy.yaml
+</code></pre>
+<p>Run the host ASan/UBSan suite (including <code>sdk_yaml_agent_tests</code>, <code>test_adversarial</code>, <code>test_fault_injection</code>, and <code>test_fuzz_faults</code>):</p>
+<pre><code language="language-bash" class="language-bash">cmake --preset host-asan-ubsan
+cmake --build build/host-asan -j
+ctest --test-dir build/host-asan --output-on-failure
+</code></pre>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="6. Cross-Compile &amp; Run on QNX OS 8.0 QEMU" duration="8">
+        <p class="image-container"><img alt="QNX Agent Runtime Deployment Topology" src="img/2df21c07c37e7901.svg"></p>
+<ol type="1">
+<li><strong>Cross-compile and install the SDK into a QNX staging prefix:</strong><pre><code language="language-bash" class="language-bash">source ~/qnx800/qnxsdp-env.sh
+cmake -S . -B build-qnx \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/qnx-toolchain.cmake \
+  -DQNX_ARCH=x86_64 -DCMAKE_BUILD_TYPE=Release
+cmake --build build-qnx -j
+cmake --install build-qnx --prefix /tmp/qnx_sdk_qnx800
+</code></pre>
+</li>
+<li><strong>Cross-compile </strong><strong><code>examples/external_sdk_app</code></strong><strong> for QNX 8.0:</strong><pre><code language="language-bash" class="language-bash">cmake -S examples/external_sdk_app -B /tmp/ext_sdk_qnx \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/qnx-toolchain.cmake \
+  -DQNX_ARCH=x86_64 -DCMAKE_PREFIX_PATH=/tmp/qnx_sdk_qnx800
+cmake --build /tmp/ext_sdk_qnx -j
+</code></pre>
+</li>
+<li><strong>Ensure </strong><strong><code>llama-server</code></strong><strong> (</strong><strong><code>llama.cpp</code></strong><strong> APK </strong><strong><code>0.0.9006-r1</code></strong><strong>) is running on the QNX VM</strong> (see <a href="qnx-environment-setup.md" target="_blank">QNX Environment Setup</a>): <pre><code language="language-sh" class="language-sh"># On QNX VM:
+llama-server -m /data/models/Qwen3.5-2B-UD-Q4_K_XL.gguf --host 127.0.0.1 --port 8080 -t 4 -c 4096 &amp;
+curl -s http://127.0.0.1:8080/health
+</code></pre>
+</li>
+<li><strong>Deploy </strong><strong><code>/tmp/ext_sdk_qnx/external_sdk_app</code></strong><strong>, YAML configs, and signed policy to QNX </strong><strong><code>/tmp/</code></strong><strong> and run:</strong><pre><code language="language-sh" class="language-sh"># On QNX VM:
+export QNX_POLICY_HMAC_KEY=&#34;demo-32-byte-hmac-key-for-qnx-rt&#34;
+/tmp/external_sdk_app /tmp/plant_supervisor.yaml /tmp/plant_policy.yaml \
+  &#34;Inspect valve ch0 and set valve_actuate to 25%&#34;
+</code></pre>
+<ul>
+<li><code>valve-diag</code> (<code>L0</code> sub-agent) reads <code>valve_sensor</code> and returns pressure/temperature.</li>
+<li>Without a single-use HMAC token, <code>valve_actuate</code> fails closed with <code>APPROVAL_REJECTED</code>.</li>
+<li>Every decision is recorded in <code>/tmp/external_sdk_audit.jsonl</code> with a SHA-256 hash chain.</li>
+</ul>
+</li>
+</ol>
+<aside class="warning"><p><strong>ABI &amp; Safety Isolation:</strong> Never link QNX&#39;s Clang-21 <code>libllama.so</code> directly into <code>q++</code> binaries. Keep LLM reasoning in <code>llama-server</code> over localhost HTTP while <code>agent-gwd</code> and <code>actuard</code> enforce policy and physical bounds across QNX IPC (<code>name_attach</code> / <code>MsgSend</code>).</p>
+</aside>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

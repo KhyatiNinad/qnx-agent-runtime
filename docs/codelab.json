@@ -1,0 +1,30 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-15T10:56:20+05:30",
+  "id": "qnx-agent-runtime-codelab",
+  "duration": 30,
+  "title": "Build \u0026 Run a Safety-Gated Multi-Agent App with QNX Agent Runtime SDK",
+  "authors": "QNX Harness Adapter Team",
+  "summary": "Install the qnx-agent-runtime C++17 SDK, build an external app with context-tagged tools, compose a supervisor YAML agent with an L0 sub-agent, sign a policy, and verify fail-closed execution on QNX OS 8.0.",
+  "source": "codelab.md",
+  "theme": "",
+  "status": [
+    "published"
+  ],
+  "category": [
+    "ai\u0026safety",
+    "embedded\u0026rtos"
+  ],
+  "tags": [
+    "agent-runtime",
+    "codelab",
+    "cpp17",
+    "qnx8",
+    "safety"
+  ],
+  "feedback": "https://github.com/KhyatiNinad/qnx-agent-runtime/issues",
+  "url": "qnx-agent-runtime-codelab"
+}

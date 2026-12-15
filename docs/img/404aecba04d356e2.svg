@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg-mesh" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="48%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#f0fdf4"/>
+    </linearGradient>
+
+    <radialGradient id="orb-sky" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb-indigo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb-mint" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb-amber" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="glass-white" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.90"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.68"/>
+    </linearGradient>
+    <linearGradient id="glass-indigo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eef2ff" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#e0e7ff" stop-opacity="0.76"/>
+    </linearGradient>
+    <linearGradient id="glass-blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eff6ff" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#dbeafe" stop-opacity="0.76"/>
+    </linearGradient>
+    <linearGradient id="glass-mint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ecfdf5" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#d1fae5" stop-opacity="0.76"/>
+    </linearGradient>
+    <linearGradient id="glass-amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#fef3c7" stop-opacity="0.78"/>
+    </linearGradient>
+
+    <filter id="glass-shadow" x="-6%" y="-10%" width="112%" height="128%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <filter id="chip-shadow" x="-6%" y="-10%" width="112%" height="128%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+
+    <marker id="arrow-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arrow-mint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1200" height="660" rx="16" fill="url(#bg-mesh)"/>
+  <circle cx="190" cy="160" r="230" fill="url(#orb-sky)"/>
+  <circle cx="600" cy="300" r="270" fill="url(#orb-indigo)"/>
+  <circle cx="1010" cy="180" r="240" fill="url(#orb-mint)"/>
+  <circle cx="600" cy="570" r="210" fill="url(#orb-amber)"/>
+
+  <!-- Header -->
+  <text x="44" y="48" font-size="22" font-weight="700" fill="#0f172a" letter-spacing="-0.3">
+    Three-Zone Trust &amp; QNX IPC Isolation Architecture
+  </text>
+  <text x="44" y="72" font-size="13" fill="#475569">
+    Process-Isolated LLM Reasoning · Fail-Closed Policy &amp; HMAC Mediation · Deterministic Physical Bounds &amp; Watchdog
+  </text>
+
+  <!-- Zone 0 -->
+  <g transform="translate(44, 102)">
+    <rect width="336" height="390" rx="18" fill="url(#glass-white)" stroke="#cbd5e1" stroke-width="1" filter="url(#glass-shadow)"/>
+    <rect x="16" y="16" width="304" height="46" rx="12" fill="url(#glass-blue)" stroke="#bfdbfe" stroke-width="1"/>
+    <text x="30" y="37" font-size="14" font-weight="700" fill="#0c4a6e">Zone 0: Untrusted Reasoning</text>
+    <text x="30" y="53" font-size="11" fill="#0369a1">Zero Direct Hardware Access</text>
+
+    <g transform="translate(18, 78)">
+      <rect width="300" height="122" rx="12" fill="#ffffff" fill-opacity="0.90" stroke="#e2e8f0" stroke-width="1" filter="url(#chip-shadow)"/>
+      <text x="14" y="24" font-size="13" font-weight="700" fill="#0f172a">agentd (Bounded ReAct Daemon)</text>
+      <text x="14" y="44" font-size="11.5" fill="#475569">• Session FSM: IDLE → ACTIVE → SAFE_STOP</text>
+      <text x="14" y="62" font-size="11.5" fill="#475569">• 4096-byte hard ContextBuilder ceiling</text>
+      <text x="14" y="80" font-size="11.5" fill="#475569">• Bounded --max-steps &amp; --deadline-ms</text>
+      <text x="14" y="98" font-size="11.5" fill="#475569">• Tool calls mediated via QNX IPC only</text>
+      <text x="14" y="114" font-size="10.5" font-family="'Cascadia Mono', Consolas, monospace" fill="#0284c7">agentd --live --autonomy 0..3</text>
+    </g>
+
+    <g transform="translate(18, 214)">
+      <rect width="300" height="96" rx="12" fill="#ffffff" fill-opacity="0.90" stroke="#e2e8f0" stroke-width="1" filter="url(#chip-shadow)"/>
+      <text x="14" y="24" font-size="13" font-weight="700" fill="#0f172a">llama-server (QNX Official APK)</text>
+      <text x="14" y="44" font-size="11.5" fill="#475569">• llama.cpp 0.0.9006-r1 via pkgin</text>
+      <text x="14" y="62" font-size="11.5" fill="#475569">• OpenAI /v1/chat/completions (:8080)</text>
+      <text x="14" y="80" font-size="11.5" fill="#475569">• Optional GBNF grammar constraints</text>
+    </g>
+
+    <g transform="translate(18, 324)">
+      <rect width="300" height="48" rx="10" fill="url(#glass-amber)" stroke="#fde68a" stroke-width="1"/>
+      <text x="14" y="21" font-size="11.5" font-weight="600" fill="#92400e">Hallucination Containment</text>
+      <text x="14" y="37" font-size="11" fill="#78350f">Even a compromised prompt cannot touch hardware.</text>
+    </g>
+  </g>
+
+  <!-- Arrow Zone 0 -> Zone 1 -->
+  <line x1="384" y1="220" x2="426" y2="220" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrow-sky)"/>
+  <text x="405" y="208" font-size="10.5" font-weight="600" fill="#0369a1" text-anchor="middle">MsgSend</text>
+
+  <!-- Zone 1 -->
+  <g transform="translate(432, 102)">
+    <rect width="336" height="390" rx="18" fill="url(#glass-white)" stroke="#cbd5e1" stroke-width="1" filter="url(#glass-shadow)"/>
+    <rect x="16" y="16" width="304" height="46" rx="12" fill="url(#glass-indigo)" stroke="#c7d2fe" stroke-width="1"/>
+    <text x="30" y="37" font-size="14" font-weight="700" fill="#312e81">Zone 1: Policy &amp; Audit Mediation</text>
+    <text x="30" y="53" font-size="11" fill="#4338ca">Fail-Closed Gateway (DENY &gt; ALLOW)</text>
+
+    <g transform="translate(18, 78)">
+      <rect width="300" height="164" rx="12" fill="#ffffff" fill-opacity="0.90" stroke="#e2e8f0" stroke-width="1" filter="url(#chip-shadow)"/>
+      <text x="14" y="24" font-size="13" font-weight="700" fill="#0f172a">agent-gwd (/dev/name/local/agent_gwd)</text>
+      <text x="14" y="44" font-size="11.5" fill="#475569">• ConnectClientInfo UID allowlisting</text>
+      <text x="14" y="62" font-size="11.5" fill="#475569">• PolicyEngine: HMAC-signed YAML rules</text>
+      <text x="14" y="80" font-size="11.5" fill="#475569">• ApprovalVerifier: single-use L2 nonces</text>
+      <text x="14" y="98" font-size="11.5" fill="#475569">• AuditLogger: SHA-256 hash-chained JSONL</text>
+      <text x="14" y="116" font-size="11.5" fill="#475569">• Independent 1s background heartbeat</text>
+      <text x="14" y="134" font-size="11.5" fill="#475569">  (prevents LLM turn watchdog starvation)</text>
+      <text x="14" y="152" font-size="10.5" font-family="'Cascadia Mono', Consolas, monospace" fill="#4338ca">name_attach · TimerTimeout · MsgReply</text>
+    </g>
+
+    <g transform="translate(18, 256)">
+      <rect width="300" height="116" rx="12" fill="url(#glass-indigo)" stroke="#c7d2fe" stroke-width="1" filter="url(#chip-shadow)"/>
+      <text x="14" y="24" font-size="13" font-weight="700" fill="#312e81">agentctl (Operator Control)</text>
+      <text x="14" y="44" font-size="11.5" fill="#3730a3">• status: live RSS, CPU, IPC RTT, mode</text>
+      <text x="14" y="62" font-size="11.5" fill="#3730a3">• kill-switch: instant SAFE_STOP latch</text>
+      <text x="14" y="80" font-size="11.5" fill="#3730a3">• verify-policy: HMAC-SHA256 check</text>
+      <text x="14" y="102" font-size="10.5" font-family="'Cascadia Mono', Consolas, monospace" fill="#4338ca">agentctl status | kill-switch</text>
+    </g>
+  </g>
+
+  <!-- Arrow Zone 1 -> Zone 2 -->
+  <line x1="772" y1="220" x2="814" y2="220" stroke="#4f46e5" stroke-width="2.5" marker-end="url(#arrow-indigo)"/>
+  <text x="793" y="208" font-size="10.5" font-weight="600" fill="#4338ca" text-anchor="middle">IPC</text>
+
+  <!-- Zone 2 -->
+  <g transform="translate(820, 102)">
+    <rect width="336" height="390" rx="18" fill="url(#glass-white)" stroke="#cbd5e1" stroke-width="1" filter="url(#glass-shadow)"/>
+    <rect x="16" y="16" width="304" height="46" rx="12" fill="url(#glass-mint)" stroke="#a7f3d0" stroke-width="1"/>
+    <text x="30" y="37" font-size="14" font-weight="700" fill="#065f46">Zone 2: Risk &amp; Safety Enforcement</text>
+    <text x="30" y="53" font-size="11" fill="#047857">Deterministic Bounds &amp; Latched SAFE_STOP</text>
+
+    <g transform="translate(18, 78)">
+      <rect width="300" height="122" rx="12" fill="#ffffff" fill-opacity="0.90" stroke="#e2e8f0" stroke-width="1" filter="url(#chip-shadow)"/>
+      <text x="14" y="24" font-size="13" font-weight="700" fill="#0f172a">actuard (/dev/name/local/actuard)</text>
+      <text x="14" y="44" font-size="11.5" fill="#475569">• Checker: bounds [-5, 5], rate-of-change</text>
+      <text x="14" y="62" font-size="11.5" fill="#475569">• Rejects regressed dt &amp; NaN inputs</text>
+      <text x="14" y="80" font-size="11.5" fill="#475569">• ModeMachine: NOMINAL → SAFE_STOP</text>
+      <text x="14" y="98" font-size="11.5" fill="#475569">• Active 5000 ms Watchdog thread</text>
+      <text x="14" y="114" font-size="10.5" font-family="'Cascadia Mono', Consolas, monospace" fill="#047857">kActCmdCheck · kActCmdStatus</text>
+    </g>
+
+    <g transform="translate(18, 214)">
+      <rect width="300" height="78" rx="12" fill="#ffffff" fill-opacity="0.90" stroke="#e2e8f0" stroke-width="1" filter="url(#chip-shadow)"/>
+      <text x="14" y="24" font-size="13" font-weight="700" fill="#0f172a">decided (C++17 Risk Scorer)</text>
+      <text x="14" y="44" font-size="11.5" fill="#475569">• Linear + Platt calibration (zero ORT dep)</text>
+      <text x="14" y="62" font-size="11.5" fill="#475569">• Startup GoldenCheck::verify()</text>
+    </g>
+
+    <g transform="translate(18, 304)">
+      <rect width="300" height="68" rx="12" fill="url(#glass-mint)" stroke="#a7f3d0" stroke-width="1"/>
+      <text x="14" y="23" font-size="12.5" font-weight="700" fill="#065f46">runtime_assurance</text>
+      <text x="14" y="41" font-size="11" fill="#064e3b">• ModeLadder · KillSwitch · OodDetector</text>
+      <text x="14" y="57" font-size="11" fill="#064e3b">• CircuitBreakers (single HALF_OPEN probe)</text>
+    </g>
+  </g>
+
+  <!-- Bottom Security Policy Bar -->
+  <g transform="translate(44, 514)">
+    <rect width="1112" height="92" rx="16" fill="url(#glass-white)" stroke="#cbd5e1" stroke-width="1" filter="url(#glass-shadow)"/>
+    <rect x="16" y="16" width="210" height="60" rx="12" fill="url(#glass-amber)" stroke="#fde68a" stroke-width="1"/>
+    <text x="30" y="41" font-size="13" font-weight="700" fill="#92400e">QNX Kernel Isolation</text>
+    <text x="30" y="60" font-size="11" fill="#78350f">secpol + procmgr_ability</text>
+
+    <text x="246" y="36" font-size="12.5" font-weight="700" fill="#0f172a">Starter Type Domains &amp; Channel Allow-Lists (sandbox/secpol_runtime.secpol)</text>
+    <text x="246" y="57" font-size="11" font-family="'Cascadia Mono', Consolas, monospace" fill="#1e293b">
+      allow agentd_t agent_gwd_t:channel connect;  |  allow agent_gwd_t actuard_t:channel connect;
+    </text>
+    <text x="246" y="76" font-size="11" fill="#64748b">
+      <tspan font-family="'Cascadia Mono', Consolas, monospace" fill="#be123c" font-weight="600">neverallow decided_t actuard_t:channel connect;</tspan>  ·  Privilege drop (--drop-privs): procmgr_ability + setgid/setuid
+    </text>
+  </g>
+
+  <!-- Footer -->
+  <text x="44" y="636" font-size="11.5" fill="#64748b">
+    QNX OS 8.0 · Pure C++17 + QNX IPC · Grade C (QEMU Emulated) timing figures are relative only.
+  </text>
+</svg>

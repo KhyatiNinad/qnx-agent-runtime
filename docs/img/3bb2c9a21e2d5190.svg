@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg-mesh" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="48%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#f0fdf4"/>
+    </linearGradient>
+
+    <radialGradient id="orb-sky" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb-indigo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb-mint" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb-amber" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="glass-white" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.90"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.68"/>
+    </linearGradient>
+    <linearGradient id="glass-indigo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eef2ff" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#e0e7ff" stop-opacity="0.76"/>
+    </linearGradient>
+    <linearGradient id="glass-blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eff6ff" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#dbeafe" stop-opacity="0.76"/>
+    </linearGradient>
+    <linearGradient id="glass-mint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ecfdf5" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#d1fae5" stop-opacity="0.76"/>
+    </linearGradient>
+    <linearGradient id="glass-amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#fef3c7" stop-opacity="0.78"/>
+    </linearGradient>
+
+    <filter id="glass-shadow" x="-6%" y="-10%" width="112%" height="128%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <filter id="chip-shadow" x="-6%" y="-10%" width="112%" height="128%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+
+    <marker id="arrow-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arrow-mint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1200" height="560" rx="16" fill="url(#bg-mesh)"/>
+  <circle cx="170" cy="120" r="240" fill="url(#orb-sky)"/>
+  <circle cx="1020" cy="140" r="250" fill="url(#orb-indigo)"/>
+  <circle cx="600" cy="460" r="240" fill="url(#orb-mint)"/>
+  <circle cx="940" cy="470" r="190" fill="url(#orb-amber)"/>
+
+  <!-- Header -->
+  <text x="48" y="48" font-size="23" font-weight="700" fill="#0f172a" letter-spacing="-0.02em">Declarative YAML Agents &amp; C++17 SDK Composition</text>
+  <text x="48" y="72" font-size="13.5" fill="#475569">Define bounded single or multi-agent topologies in YAML and register context-tagged tools via qnx_agent_runtime::sdk</text>
+
+  <!-- Left Panel: Declarative YAML Agents -->
+  <rect x="44" y="96" width="540" height="356" rx="16" fill="url(#glass-white)" stroke="#cbd5e1" stroke-width="1.2" filter="url(#glass-shadow)"/>
+  <text x="68" y="128" font-size="12" font-weight="700" fill="#0284c7" letter-spacing="0.06em">DECLARATIVE AGENT DEFINITIONS (*.YAML)</text>
+
+  <!-- Supervisor YAML Card -->
+  <rect x="66" y="144" width="496" height="148" rx="12" fill="url(#glass-indigo)" stroke="#c7d2fe" stroke-width="1" filter="url(#chip-shadow)"/>
+  <text x="84" y="168" font-size="13.5" font-weight="700" fill="#1e1b4b">plant_supervisor.yaml</text>
+  <rect x="442" y="152" width="104" height="22" rx="11" fill="#4f46e5"/>
+  <text x="494" y="167" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">L2 supervisor</text>
+
+  <text x="84" y="192" font-family="'Cascadia Mono', Consolas, monospace" font-size="11.5" fill="#1e293b">agent_id: "plant-supervisor"   pattern: "supervisor"</text>
+  <text x="84" y="210" font-family="'Cascadia Mono', Consolas, monospace" font-size="11.5" fill="#1e293b">security: { autonomy_level: "L2", approval_mode: "hmac_nonce" }</text>
+  <text x="84" y="228" font-family="'Cascadia Mono', Consolas, monospace" font-size="11.5" fill="#1e293b">budgets:  { max_steps: 6, deadline_ms: 15000, context_bytes: 4096 }</text>
+  <text x="84" y="246" font-family="'Cascadia Mono', Consolas, monospace" font-size="11.5" fill="#1e293b">tools:    [ actuator_cmd (min_autonomy: L2, actuard_guarded: true) ]</text>
+  <text x="84" y="264" font-family="'Cascadia Mono', Consolas, monospace" font-size="11.5" fill="#4338ca">sub_agents: [ ./sensor_diagnostics.yaml, ./anomaly_triage.yaml ]</text>
+
+  <!-- Privilege Attenuation Arrows -->
+  <path d="M 200 292 L 200 326" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow-indigo)"/>
+  <path d="M 430 292 L 430 326" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow-indigo)"/>
+  <rect x="216" y="298" width="198" height="20" rx="10" fill="#ffffff" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="315" y="312" font-size="10.5" font-weight="600" fill="#4338ca" text-anchor="middle">min(parent, child) attenuation</text>
+
+  <!-- Child Sub-Agent 1 -->
+  <rect x="66" y="330" width="238" height="104" rx="12" fill="url(#glass-mint)" stroke="#a7f3d0" stroke-width="1" filter="url(#chip-shadow)"/>
+  <text x="82" y="354" font-size="13" font-weight="700" fill="#064e3b">sensor_diagnostics.yaml</text>
+  <text x="82" y="374" font-family="'Cascadia Mono', Consolas, monospace" font-size="11" fill="#065f46">pattern: "tool_calling"</text>
+  <text x="82" y="392" font-family="'Cascadia Mono', Consolas, monospace" font-size="11" fill="#065f46">autonomy: L0 (read-only)</text>
+  <text x="82" y="410" font-family="'Cascadia Mono', Consolas, monospace" font-size="11" fill="#065f46">tool: telemetry_read</text>
+
+  <!-- Child Sub-Agent 2 -->
+  <rect x="324" y="330" width="238" height="104" rx="12" fill="url(#glass-blue)" stroke="#bfdbfe" stroke-width="1" filter="url(#chip-shadow)"/>
+  <text x="340" y="354" font-size="13" font-weight="700" fill="#1e3a8a">anomaly_triage.yaml</text>
+  <text x="340" y="374" font-family="'Cascadia Mono', Consolas, monospace" font-size="11" fill="#1e40af">pattern: "react"</text>
+  <text x="340" y="392" font-family="'Cascadia Mono', Consolas, monospace" font-size="11" fill="#1e40af">autonomy: L1 (operator flag)</text>
+  <text x="340" y="410" font-family="'Cascadia Mono', Consolas, monospace" font-size="11" fill="#1e40af">tool: flag_anomaly</text>
+
+  <!-- Arrow from YAML Panel to SDK Panel -->
+  <path d="M 584 274 L 622 274" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrow-sky)"/>
+
+  <!-- Right Panel: C++17 SDK -->
+  <rect x="628" y="96" width="528" height="356" rx="16" fill="url(#glass-white)" stroke="#cbd5e1" stroke-width="1.2" filter="url(#glass-shadow)"/>
+  <text x="652" y="128" font-size="12" font-weight="700" fill="#059669" letter-spacing="0.06em">C++17 SDK · find_package(qnx_agent_runtime)</text>
+
+  <!-- SDK Component 1: AgentConfigLoader -->
+  <rect x="650" y="144" width="484" height="86" rx="12" fill="url(#glass-blue)" stroke="#bfdbfe" stroke-width="1" filter="url(#chip-shadow)"/>
+  <text x="668" y="168" font-size="13.5" font-weight="700" fill="#0f172a">1. AgentConfigLoader &amp; Cycle Guard</text>
+  <text x="668" y="188" font-size="12" fill="#334155">Validates agent.schema.json, detects sub-agent cycles, and enforces</text>
+  <text x="668" y="206" font-family="'Cascadia Mono', Consolas, monospace" font-size="11.5" fill="#1e293b">effective_autonomy = min(parent, child) &amp; inherited step budgets</text>
+
+  <!-- SDK Component 2: ToolRegistry & ContextBuilder -->
+  <rect x="650" y="244" width="484" height="92" rx="12" fill="url(#glass-amber)" stroke="#fde68a" stroke-width="1" filter="url(#chip-shadow)"/>
+  <text x="668" y="268" font-size="13.5" font-weight="700" fill="#78350f">2. ToolSpec Registration &amp; 4096B ContextBuilder</text>
+  <text x="668" y="288" font-family="'Cascadia Mono', Consolas, monospace" font-size="11.5" fill="#1e293b">registry.register_tool({name, domain, priority, min_autonomy});</text>
+  <text x="668" y="308" font-size="12" fill="#475569">Packs highest-priority tool schemas into a hard 4096-byte prompt ceiling</text>
+
+  <!-- SDK Component 3: QNX IPC Mediation -->
+  <rect x="650" y="350" width="484" height="84" rx="12" fill="url(#glass-mint)" stroke="#a7f3d0" stroke-width="1" filter="url(#chip-shadow)"/>
+  <text x="668" y="374" font-size="13.5" font-weight="700" fill="#064e3b">3. Fail-Closed QNX IPC Execution (agent-gwd → actuard)</text>
+  <text x="668" y="394" font-size="12" fill="#065f46">Every tool call crosses MsgSend + ConnectClientInfo UID check, signed</text>
+  <text x="668" y="412" font-size="12" fill="#065f46">YAML policy (DENY &gt; ALLOW), single-use HMAC nonce, and actuard bounds</text>
+
+  <!-- Bottom Summary Pill -->
+  <rect x="44" y="472" width="1112" height="58" rx="14" fill="url(#glass-white)" stroke="#cbd5e1" stroke-width="1.2" filter="url(#glass-shadow)"/>
+  <text x="68" y="498" font-size="13" font-weight="700" fill="#0f172a">Zero Cloud · Zero Python Runtime on Target</text>
+  <text x="68" y="517" font-size="12" fill="#475569">Run any YAML agent directly with agentd --config &lt;agent.yaml&gt; or link qnx_agent_runtime::sdk into your own QNX OS 8.0 C++17 binary.</text>
+  <rect x="960" y="486" width="176" height="30" rx="15" fill="#0f172a"/>
+  <text x="1048" y="505" font-size="11.5" font-weight="700" fill="#38bdf8" text-anchor="middle">Apache-2.0 · QNX OS 8.0</text>
+</svg>

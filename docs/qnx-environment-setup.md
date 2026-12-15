@@ -206,7 +206,7 @@ ssh -p 2222 qnxuser@127.0.0.1 "/tmp/hello"
 
 ---
 
-## Step 9: Passwordless SSH (`qnxuser`) & QNX `apk` Packages (`onnxruntime`)
+## Step 9: Passwordless SSH (`qnxuser`) & QNX `llama.cpp` APK (`llama-server`)
 
 On the QSTI QEMU image, the default SSH user is `qnxuser` on port `2222`.
 
@@ -223,32 +223,27 @@ On the QSTI QEMU image, the default SSH user is `qnxuser` on port `2222`.
    ssh -i ~/.ssh/qnx-target -p 2222 qnxuser@127.0.0.1 "uname -a"
    ```
 
-3. **Install ONNX Runtime (`1.24.4-r0`) on the QNX VM:**
+3. **Install the official QNX `llama.cpp` APK (`0.0.9006-r1`) on the QNX VM:**
 
-   ```bash
-   ssh -i ~/.ssh/qnx-target -p 2222 qnxuser@127.0.0.1 "apk search onnx"
-   # Inside the QNX VM (using root/doas if required by apk):
-   apk add onnxruntime onnxruntime-dev
+   ```sh
+   # Inside the QNX VM (using doas/sudo if required by pkgin/apk):
+   pkgin update
+   pkgin install llama.cpp
+   which llama-server
    ```
 
-4. **Test ONNX Runtime (`1.24.4`) from WSL2 to the QNX VM:**
+   *(Note: `qnx-agent-runtime` uses a self-contained C++17 risk scorer in `decided`, so no `onnxruntime` APK is required unless you also wire an external `--decision-endpoint`.)*
 
-   > **Important ABI Note:** QNX's `apk` package `libonnxruntime.so.1.24.4` is linked against LLVM `libc++.so.1` / `libc++abi.so.1`, whereas SDP 8.0 `q++` links `libstdc++.so.6` (or `libc++.so.2`). Mixing C++ standard libraries in a single binary segfaults at runtime. Always use **`qcc` + `onnxruntime_c_api.h`** (pure C API) to avoid C++ ABI collisions.
+4. **Verify `llama-server` on `:8080`:**
 
-   ```bash
-   # Pull QNX ORT headers and shared libraries into a WSL2 sysroot
-   mkdir -p ~/qnx-ort-sysroot/include ~/qnx-ort-sysroot/lib
-   scp -i ~/.ssh/qnx-target -P 2222 -r qnxuser@127.0.0.1:/usr/include/onnxruntime ~/qnx-ort-sysroot/include/
-   scp -i ~/.ssh/qnx-target -P 2222 qnxuser@127.0.0.1:/usr/lib/libonnxruntime* ~/qnx-ort-sysroot/lib/
-
-   # Compile a pure-C ORT smoke test in WSL2 and run it on the QNX VM
-   source ~/qnx800/qnxsdp-env.sh
-   mkdir -p /tmp/qnx-bin
-   qcc -Vgcc_ntox86_64 -I~/qnx-ort-sysroot/include/onnxruntime ort_c_test.c \
-     -L~/qnx-ort-sysroot/lib -Wl,--allow-shlib-undefined -lonnxruntime -lm -o /tmp/qnx-bin/ort_c_test
-   scp -i ~/.ssh/qnx-target -P 2222 /tmp/qnx-bin/ort_c_test /tmp/risk_model.onnx qnxuser@127.0.0.1:/tmp/
-   ssh -i ~/.ssh/qnx-target -p 2222 qnxuser@127.0.0.1 "/tmp/ort_c_test"
+   ```sh
+   # Copy a quantized GGUF model (e.g., Qwen3.5-2B-UD-Q4_K_XL.gguf) to /data/models/ and launch:
+   llama-server -m /data/models/Qwen3.5-2B-UD-Q4_K_XL.gguf --host 127.0.0.1 --port 8080 -t 4 -c 4096 &
+   curl -s http://127.0.0.1:8080/health
+   # Expected: {"status":"ok"}
    ```
+
+   > **Important ABI Note:** QNX's `llama.cpp` APK is built with Clang 21 and ships without C++ headers for SDP `q++` (`libstdc++`). `agentd` communicates with `llama-server` strictly over localhost HTTP (`/v1/chat/completions`), keeping trust zones and C++ runtimes cleanly isolated.
 
 ---
 

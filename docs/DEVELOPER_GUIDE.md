@@ -1,5 +1,8 @@
 # Developer Guide — QNX Agent Runtime SDK
 
+> **Target:** QNX OS 8.0 (`qcc`/`q++`, C++17) & Linux/WSL2 Host (`g++`)  
+> **Prerequisites:** See [`qnx-environment-setup.md`](qnx-environment-setup.md) for QNX QEMU + `llama.cpp` APK setup and [`../installation-guide.md`](../installation-guide.md) for full build and demo launch commands.
+
 ---
 
 ## 1. SDK Overview: C++17 Runtime vs. Host Tooling
@@ -68,6 +71,8 @@ runner.register_tool(sensor_spec, [](const std::string& args) {
 
 ## 4. Authoring Composable YAML Agents (`agent.yaml`)
 
+![YAML and C++17 SDK Composition](img/yaml-sdk-composition.svg)
+
 Every agent—including sub-agents—is defined in its own standalone YAML file validated against `policy/schema/agent.schema.json`.
 
 ### Patterns (`pattern`)
@@ -101,6 +106,20 @@ sub_agents:
 - **External Risk Endpoint (`--decision-endpoint`):** `agent-gwd` can query an external HTTP endpoint (`DecisionBridge`) before executing any tool and fails closed on timeout or unsafe classification.
 
 See [examples/external_sdk_app](../examples/external_sdk_app/main.cpp) for a complete working reference, or follow [docs/codelab.md](codelab.md).
+
+---
+
+## 6. Running Against QNX `llama-server` (`:8080`)
+
+`agentd` connects out-of-process to QNX's official `llama.cpp` APK (`0.0.9006-r1`) over localhost HTTP so Clang-21 `libllama.so` never shares an address space with QNX SDP `q++` binaries:
+
+```sh
+# Inside QNX OS 8.0 QEMU (after pkgin install llama.cpp)
+llama-server -m /data/models/Qwen3.5-2B-UD-Q4_K_XL.gguf --host 127.0.0.1 --port 8080 -t 4 -c 4096
+curl -s http://127.0.0.1:8080/health
+```
+
+Point `agentd` to `--llm-url http://127.0.0.1:8080` (with optional `--grammar policy/gbnf/tool_call.gbnf`). Note that `decided` uses pure C++17 linear + Platt scoring and requires **no** `onnxruntime` APK.
 
 ---
 
