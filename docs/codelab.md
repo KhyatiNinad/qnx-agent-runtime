@@ -254,12 +254,18 @@ Key policy fields (`policy/schema/policy.schema.json` & runtime rule parser):
 - `decision` / `action`: `ALLOW`, `DENY`, or `REQUIRE_APPROVAL` (requires single-use HMAC-SHA256 token).
 - Optional SLA metadata: `tier` (`L0_READ`..`L3_TARGET_ACTUATE`), `max_deadline_us`, `fallback_verdict` (`ALLOW` | `FALLBACK` | `DENY`).
 
-Validate and sign your policy bundle with HMAC-SHA256:
+Validate and sign your policy bundle with HMAC-SHA256, and mint a single-use `L2`/`L3` actuation approval token (`$TOK`):
 
 ```bash
-export QNX_POLICY_HMAC_KEY="demo-32-byte-hmac-key-for-qnx-rt"
+export QNX_POLICY_HMAC_KEY="qnx-demo-policy-key-32bytes12345"
+export QNX_APPROVAL_HMAC_KEY="qnx-demo-approval-key-32bytes12"
+
 python3 policy/policy_signer.py validate examples/external_sdk_app/policy/plant_policy.yaml
 python3 policy/policy_signer.py sign examples/external_sdk_app/policy/plant_policy.yaml
+
+# Mint a single-use HMAC-SHA256 token for actuator_cmd:
+TOK=$(python3 -c 'import os,time,hmac,hashlib; k=os.environ["QNX_APPROVAL_HMAC_KEY"].encode(); b=f"v1|actuator_cmd|n1|{int(time.time())+300}"; print(b+"|"+hmac.new(k,b.encode(),hashlib.sha256).hexdigest())')
+echo "$TOK"
 ```
 
 Run the host ASan/UBSan suite (including `sdk_yaml_agent_tests`, `adversarial_tests`, `fault_injection_tests`, and `fuzz_and_faults_tests`):
@@ -293,22 +299,55 @@ Duration: 07:00
      -DQNX_ARCH=x86_64 -DCMAKE_PREFIX_PATH=/tmp/qnx_sdk_qnx800
    cmake --build /tmp/ext_sdk_qnx -j
    ```
-3. **Ensure `llama-server` (`llama.cpp` APK `0.0.9006-r1`) is running on the QNX VM** (see [QNX Environment Setup](qnx-environment-setup.md)):
+3. **Stage GGUF model & start `llama-server --jinja` on QNX `:8080`** (see our interactive **[QNX 8.0 Environment Setup Guide](qnx-environment-setup/index.html#0)** for `apk add llama.cpp` + model download):
    ```sh
-   # On QNX VM:
-   llama-server -m /data/models/Qwen3.5-2B-UD-Q4_K_XL.gguf --host 127.0.0.1 --port 8080 -t 4 -c 4096 &
-   curl -s http://127.0.0.1:8080/health
+   # On QNX VM (using /data/home/qnxuser/models/ for Qwen2.5-1.5B or Qwen3.5-2B):
+   export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 OMP_STACKSIZE=512K
+   slay -f llama-server 2>/dev/null || true
+   nohup llama-server -m /data/home/qnxuser/models/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf \
+     -c 4096 --port 8080 --host 127.0.0.1 --jinja -ngl 0 --no-mmap --cache-ram 0 -t 4 \
+     >/tmp/llama.log 2>&1 </dev/null &
+   sleep 8 && curl -sS http://127.0.0.1:8080/health
+   # Expected: {"status":"ok"}
    ```
-4. **Deploy `/tmp/ext_sdk_qnx/external_sdk_app`, YAML configs (`plant_supervisor.yaml`, `sensor_diag.yaml`), and signed policy to QNX `/tmp/` and run:**
+   *(If using `Qwen3.5-2B-UD-Q4_K_XL.gguf`, also pass `--chat-template-kwargs '{"enable_thinking":false}'`.)*
+
+4. **Launch Zone 2 (`actuard`) & Zone 1 (`agent-gwd`), then test YAML agents + `external_sdk_app` on QNX `/tmp/`:**
+   ```sh
+   # On WSL2 host — stage binaries, signed policy & agent YAMLs:
+   scp -i ~/.ssh/qnx-target -P 2222 \
+     build-qnx/actuard/actuard build-qnx/agent-gwd/agent-gwd build-qnx/agentd/agentd build-qnx/operator/agentctl \
+     /tmp/ext_sdk_qnx/external_sdk_app \
+     policy/sample_policy.yaml policy/sample_policy.yaml.sig.json \
+     examples/agents/simple_telemetry_agent.yaml examples/agents/complex_plant_supervisor/*.yaml \
+     examples/external_sdk_app/agents/*.yaml examples/external_sdk_app/policy/plant_policy.yaml \
+     qnxuser@127.0.0.1:/tmp/
+   ```
    ```sh
    # On QNX VM:
-   export QNX_POLICY_HMAC_KEY="demo-32-byte-hmac-key-for-qnx-rt"
+   export QNX_POLICY_HMAC_KEY="qnx-demo-policy-key-32bytes12345"
+   export QNX_APPROVAL_HMAC_KEY="qnx-demo-approval-key-32bytes12"
+   rm -f /tmp/agent_audit.jsonl
+
+   /tmp/actuard --channel actuard --watchdog-ms 5000 &
+   /tmp/agent-gwd --policy /tmp/sample_policy.yaml --audit /tmp/agent_audit.jsonl --actuard actuard --heartbeat-ms 1000 --channel agent_gwd &
+   /tmp/agentctl status --channel agent_gwd --actuard actuard
+
+   # Loop 1 — Simple L0 tool_calling YAML agent (ALLOW):
+   /tmp/agentd --config /tmp/simple_telemetry_agent.yaml --prompt "Read telemetry from imu0."
+
+   # Loop 2 — Supervisor L2 YAML agent without token (L0/L1 sub-agents pass, L2 fails closed):
+   /tmp/agentd --config /tmp/plant_supervisor.yaml \
+     --prompt "Inspect imu0 via sensor-diagnostics, flag any anomaly via anomaly-triage, and command actuator_cmd with torque 2.0."
+
+   # Loop 3 — External C++17 SDK app & signed OOB bounds check:
    /tmp/external_sdk_app /tmp/plant_supervisor.yaml /tmp/plant_policy.yaml \
      "Inspect valve ch0 and set valve_actuate to 25%"
    ```
-   - `sensor-diag` (`L0` sub-agent via `delegate_sensor-diag`) reads `valve_sensor` (`pressure=3.4bar, temp=44.1C`).
-   - Without a single-use HMAC token passed as arg 4, `valve_actuate` fails closed with `APPROVAL_REJECTED`.
-   - Every tool decision and argument hash is appended to `/tmp/external_sdk_audit.jsonl` with a SHA-256 hash chain.
+   - `sensor-diagnostics` (`L0` sub-agent) reads telemetry cleanly while `agent-gwd`'s 1 s background heartbeat keeps `actuard` nominal.
+   - Without a single-use HMAC token, `L2` actuation fails closed with `APPROVAL_REJECTED`.
+   - With a valid `$TOK` and an out-of-bounds setpoint (outside `[-5, 5]`), Zone 2 `actuard` triggers `BLOCKED_BY_ACTUARD` and latches `SAFE_STOP`.
+   - Every decision and argument hash is appended to `/tmp/agent_audit.jsonl` (or `/tmp/external_sdk_audit.jsonl`) with a SHA-256 hash chain.
 
 > aside negative
 > **ABI & Safety Isolation:** Never link QNX's Clang-21 `libllama.so` directly into `q++` binaries. Keep LLM reasoning in `llama-server` over localhost HTTP while `agent-gwd` and `actuard` enforce policy and physical bounds across QNX IPC (`name_attach` / `MsgSend`).
@@ -318,14 +357,23 @@ Duration: 07:00
 ## 8. Inspect Audit Logs, Telemetry & Next Steps
 Duration: 03:00
 
-Verify the SHA-256 audit log chain and operator metrics on target or host, then clean up temporary build staging directories:
+Verify the SHA-256 audit log chain, test the operator kill-switch, and clean up daemons and temporary build staging directories:
+
+```sh
+# On QNX VM:
+/tmp/agentctl kill-switch --reason "demo_stop" --channel agent_gwd --actuard actuard
+tail -n 5 /tmp/agent_audit.jsonl
+slay -f agent-gwd actuard llama-server
+```
 
 ```bash
+# On WSL2 host:
 rm -rf /tmp/qnx_sdk_install /tmp/ext_sdk_build /tmp/qnx_sdk_qnx800 /tmp/ext_sdk_qnx
 ```
 
 **Continue Exploring:**
-- [ARCHITECTURE.md](ARCHITECTURE.md) — Deep dive into Trust Zones 0/1/2, `secpol_runtime.secpol`, and QNX `/proc` telemetry sampling
-- [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) — Adding custom C++17 tools, `ToolSpec` priority tuning, and gateway integration
+- [QNX 8.0 Environment Setup Guide](qnx-environment-setup/index.html#0) — Interactive setup walkthrough (WSL2 + nested KVM + QEMU + `llama-server --jinja`)
+- [ARCHITECTURE.md](https://github.com/KhyatiNinad/qnx-agent-runtime/blob/main/docs/ARCHITECTURE.md) — Deep dive into Trust Zones 0/1/2, `secpol_runtime.secpol`, and QNX `/proc` telemetry sampling
+- [DEVELOPER_GUIDE.md](https://github.com/KhyatiNinad/qnx-agent-runtime/blob/main/docs/DEVELOPER_GUIDE.md) — Adding custom C++17 tools, `ToolSpec` priority tuning, and gateway integration
 - [policy/schema/agent.schema.json](https://github.com/KhyatiNinad/qnx-agent-runtime/blob/main/policy/schema/agent.schema.json) — Machine-readable JSON Schema for agent YAMLs
 - [examples/agents/](https://github.com/KhyatiNinad/qnx-agent-runtime/tree/main/examples/agents) — Reference `tool_calling`, `react`, and `supervisor` configs

@@ -1,6 +1,6 @@
 # QNX OS 8.0 Environment Setup Guide (Windows + WSL2 + QEMU)
 
-This guide covers setting up a complete QNX OS 8.0 development and target environment on a Windows host using **WSL2 (Ubuntu 24.04)**, **QNX SDP 8.0**, and **QEMU with KVM**.
+This guide covers setting up a complete QNX OS 8.0 development and target environment on a Windows host using **WSL2 (Ubuntu 24.04)**, **QNX SDP 8.0**, **QEMU with KVM**, and **QNX `llama.cpp` (`llama-server`)**.
 
 > **Note:** QNX supports Windows hosts natively, but WSL2 + Ubuntu is recommended because cross-compiling, CMake workflows, and open-source porting are significantly smoother on Linux.
 
@@ -11,7 +11,7 @@ This guide covers setting up a complete QNX OS 8.0 development and target enviro
 ```text
 Windows Host / IDE
   └── WSL2 (Ubuntu 24.04 + QNX SDP 8.0: qcc / cmake / unpack_qemu_image.sh)
-        └── ssh / scp (127.0.0.1:2222) ──▶ QNX OS 8.0 VM (QEMU x86_64 + KVM)
+        └── ssh / scp (-i ~/.ssh/qnx-target -P 2222) ──▶ QNX OS 8.0 VM (QEMU x86_64 + KVM + llama-server :8080)
 ```
 
 ---
@@ -33,7 +33,7 @@ Windows Host / IDE
 
 ---
 
-## Step 2: Install WSL2 + Ubuntu 24.04
+## Step 2: Install WSL2 + Ubuntu 24.04 & Enable Nested KVM
 
 In **PowerShell (Administrator)**:
 
@@ -41,13 +41,20 @@ In **PowerShell (Administrator)**:
 wsl --install -d Ubuntu-24.04
 ```
 
-Reboot if prompted, create your Linux user, and verify that WSL2 is active:
+Reboot if prompted, create your Linux user, and verify that WSL2 is active (`VERSION 2`):
 
 ```powershell
 wsl -l -v
 ```
 
-Confirm that `Ubuntu-24.04` shows `VERSION 2`.
+Enable nested virtualization on Windows 11/WSL2 so `/dev/kvm` is exposed inside Ubuntu (`%UserProfile%\.wslconfig`):
+
+```ini
+[wsl2]
+nestedVirtualization=true
+```
+
+Apply by running `wsl --shutdown` in PowerShell, then reopen Ubuntu.
 
 ---
 
@@ -113,11 +120,13 @@ Inside Ubuntu:
 
 ```bash
 sudo apt update
-sudo apt install -y qemu-system-x86 bridge-utils net-tools libvirt-clients libvirt-daemon-system
+sudo apt install -y qemu-system-x86 bridge-utils net-tools openssh-client curl
 sudo usermod -aG kvm "$USER"
 ```
 
-Restart your WSL2 terminal so the `kvm` group membership takes effect.
+*(Optional — only needed if using `mkqnximage --run` with `virbr0` networking: `sudo apt install -y libvirt-clients libvirt-daemon-system`, enable `systemd=true` in `/etc/wsl.conf`, and join group `libvirt`.)*
+
+Restart your WSL2 terminal so the `kvm` group membership takes effect and verify `/dev/kvm` exists (`ls -l /dev/kvm`).
 
 > **ARM64 (`aarch64le`) targets:** Also install `qemu-system-arm`.
 
@@ -167,6 +176,8 @@ We use the **QNX Software Target Image (QSTI)** for `x86_64`, unpacked from `~/q
    chmod +x run-qsti-8g-fast.sh
    ```
 
+   *(Tip: Replace `-vga none -device virtio-vga-gl -display sdl,gl=on` with `-nographic` when running headless over SSH/WSL2 without a GUI window.)*
+
 ### 7.2 Booting and Managing the Image Every Time
 
 Use `run-qsti-8g-fast.sh` every time you start the QNX 8.0 QEMU target:
@@ -177,36 +188,13 @@ cd ~/qnx800/images/qemu/qemu
 ```
 
 - **Networking & SSH:** `hostfwd=tcp::2222-:22` forwards local port `2222` on WSL2/Windows to SSH port `22` on the QNX VM, and `hostfwd=tcp::8080-:8080` forwards port `8080`.
-- **Persistent disk:** Installed `apk` packages and files under persistent directories are stored in `output/disk-qemu.vmdk` across reboots.
+- **Persistent disk:** Installed `apk` packages and `/data/home/qnxuser/models` persist in `output/disk-qemu.vmdk` across reboots.
 - **Stopping the VM:** Run `shutdown` inside the QNX shell, or terminate the QEMU process using `output/qemu.pid`.
-- **Rebuilding / resetting the image:** If you need a clean image or want to rebuild `output/ifs.bin` and `output/disk-qemu.vmdk` from scratch, re-run `./unpack_qemu_image.sh` in `~/qnx800/images/qemu` (note: this resets `output/disk-qemu.vmdk`), then boot again with `./run-qsti-8g-fast.sh`.
-- **Custom or ARM64 images:** For custom images or `aarch64le` targets, use `mkqnximage --arch=aarch64le` (check `mkqnximage --help` for supported flags).
+- **Rebuilding / resetting the image:** Re-run `./unpack_qemu_image.sh` in `~/qnx800/images/qemu` (resets `output/disk-qemu.vmdk`), then boot again with `./run-qsti-8g-fast.sh`.
 
 ---
 
-## Step 8: Cross-Compile and Run Hello World
-
-Verify end-to-end compilation and deployment to the running QEMU VM:
-
-```bash
-source ~/qnx800/qnxsdp-env.sh
-
-cat > hello.c <<'EOF'
-#include <stdio.h>
-int main(void) {
-    puts("Hello from QNX 8.0!");
-    return 0;
-}
-EOF
-
-qcc -Vgcc_ntox86_64 hello.c -o hello        # use -Vgcc_ntoaarch64le for ARM64
-scp -P 2222 hello qnxuser@127.0.0.1:/tmp/
-ssh -p 2222 qnxuser@127.0.0.1 "/tmp/hello"
-```
-
----
-
-## Step 9: Passwordless SSH (`qnxuser`) & QNX `llama.cpp` APK (`llama-server`)
+## Step 8: Configure Passwordless SSH & Run Hello World
 
 On the QSTI QEMU image, the default SSH user is `qnxuser` on port `2222`.
 
@@ -217,31 +205,75 @@ On the QSTI QEMU image, the default SSH user is `qnxuser` on port `2222`.
    ssh-copy-id -i ~/.ssh/qnx-target.pub -p 2222 qnxuser@127.0.0.1
    ```
 
-2. **Verify passwordless SSH:**
+2. **Verify passwordless SSH & cross-compile Hello World:**
 
    ```bash
-   ssh -i ~/.ssh/qnx-target -p 2222 qnxuser@127.0.0.1 "uname -a"
+   source ~/qnx800/qnxsdp-env.sh
+   ssh -i ~/.ssh/qnx-target -p 2222 qnxuser@127.0.0.1 "uname -a && pidin info"
+
+   cat > hello.c <<'EOF'
+   #include <stdio.h>
+   int main(void) {
+       puts("Hello from QNX 8.0!");
+       return 0;
+   }
+   EOF
+
+   qcc -Vgcc_ntox86_64 hello.c -o hello        # use -Vgcc_ntoaarch64le for ARM64
+   scp -i ~/.ssh/qnx-target -P 2222 hello qnxuser@127.0.0.1:/tmp/
+   ssh -i ~/.ssh/qnx-target -p 2222 qnxuser@127.0.0.1 "/tmp/hello"
    ```
 
-3. **Install the official QNX `llama.cpp` APK (`0.0.9006-r1`) on the QNX VM:**
+---
+
+## Step 9: QNX `llama.cpp` APK, Model Staging & `llama-server --jinja`
+
+1. **Install the official QNX `llama.cpp` packages inside the QNX VM** *(QSTI uses `apk`; use `pkgin install llama.cpp` if your custom image uses `pkgin`)*:
 
    ```sh
-   # Inside the QNX VM (using doas/sudo if required by pkgin/apk):
-   pkgin update
-   pkgin install llama.cpp
+   cat /etc/apk/repositories
+   sudo apk update
+   apk search llama
+   sudo apk add llama.cpp llama.cpp-libs llama.cpp-extras llama-server
    which llama-server
    ```
 
-   *(Note: `qnx-agent-runtime` uses a self-contained C++17 risk scorer in `decided`, so no `onnxruntime` APK is required unless you also wire an external `--decision-endpoint`.)*
+   *(Note: `qnx-agent-runtime` uses a self-contained C++17 risk scorer in `decided`, so no `onnxruntime` APK is required unless you also configure `security.decision_endpoint`.)*
 
-4. **Verify `llama-server` on `:8080`:**
+2. **Download a GGUF model in WSL2 and copy it to `/data/home/qnxuser/models/`:**
+
+   ```bash
+   mkdir -p ~/models && cd ~/models
+   # Fast CPU-verified tool-calling fallback (used in Demo):
+   curl -L -O https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf
+   # Optional Qwen3.5 2B model:
+   # curl -L -O https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-UD-Q4_K_XL.gguf
+
+   ssh -i ~/.ssh/qnx-target -p 2222 qnxuser@127.0.0.1 "mkdir -p /data/home/qnxuser/models"
+   scp -i ~/.ssh/qnx-target -P 2222 ~/models/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf qnxuser@127.0.0.1:/data/home/qnxuser/models/
+   ```
+
+3. **Start `llama-server` on `:8080` with `--jinja` enabled for tool calling:**
 
    ```sh
-   # Copy a quantized GGUF model (e.g., Qwen3.5-2B-UD-Q4_K_XL.gguf) to /data/models/ and launch:
-   llama-server -m /data/models/Qwen3.5-2B-UD-Q4_K_XL.gguf --host 127.0.0.1 --port 8080 -t 4 -c 4096 &
-   curl -s http://127.0.0.1:8080/health
+   # On QNX VM:
+   export OPENBLAS_NUM_THREADS=1
+   export OMP_NUM_THREADS=4
+   export OMP_STACKSIZE=512K
+
+   slay -f llama-server 2>/dev/null || true
+   nohup llama-server \
+     -m /data/home/qnxuser/models/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf \
+     --jinja -ngl 0 --no-mmap --cache-ram 0 -c 4096 -t 4 \
+     --host 127.0.0.1 --port 8080 \
+     </dev/null >/tmp/llama.log 2>&1 &
+
+   sleep 8 && curl -sS http://127.0.0.1:8080/health
    # Expected: {"status":"ok"}
    ```
+
+   - **`--jinja` is required** so `llama-server` parses OpenAI `tools` definitions and emits structured `tool_calls` instead of plain text.
+   - If running `Qwen3.5-2B-UD-Q4_K_XL.gguf` (or Qwen3), add `--chat-template-kwargs '{"enable_thinking":false}'` so reasoning blocks do not exhaust `max_tokens`.
 
    > **Important ABI Note:** QNX's `llama.cpp` APK is built with Clang 21 and ships without C++ headers for SDP `q++` (`libstdc++`). `agentd` communicates with `llama-server` strictly over localhost HTTP (`/v1/chat/completions`), keeping trust zones and C++ runtimes cleanly isolated.
 
@@ -249,7 +281,8 @@ On the QSTI QEMU image, the default SSH user is `qnxuser` on port `2222`.
 
 ## Troubleshooting
 
-- **No KVM in WSL2:** If `/dev/kvm` does not exist, QEMU falls back to slow software emulation. Verify hardware virtualization is enabled in BIOS/UEFI and nested virtualization is available.
-- **Permission denied on `/dev/kvm`:** Confirm your user is in the `kvm` group (`groups`) and restart the WSL2 terminal after running `usermod -aG kvm "$USER"`.
+- **No `/dev/kvm` in WSL2:** Add `nestedVirtualization=true` under `[wsl2]` in `%UserProfile%\.wslconfig`, run `wsl --shutdown` in PowerShell, and confirm hardware virtualization is enabled in BIOS/UEFI. Without `/dev/kvm`, QEMU falls back to slow software TCG emulation.
+- **Tool call arrives as plain text:** Confirm `llama-server` was started with `--jinja`.
+- **Permission denied on `/dev/kvm`:** Confirm your user is in the `kvm` group (`groups`) and restart the WSL2 terminal after `sudo usermod -aG kvm "$USER"`.
 - **Slow builds:** Keep repositories, `~/qnx800`, and build directories inside the WSL2 Linux filesystem (`~/`), not under `/mnt/c/`.
-- **QEMU display window:** Wait until QNX Screen has finished starting before maximizing or resizing the QEMU window.
+- **QEMU display window:** Wait until QNX Screen has finished starting before maximizing or resizing the QEMU window (or use `-nographic`).
