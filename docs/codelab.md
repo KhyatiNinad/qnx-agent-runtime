@@ -18,9 +18,16 @@ feedback_link: https://github.com/KhyatiNinad/qnx-agent-runtime/issues
 ## 1. Overview & Architecture
 Duration: 03:00
 
-In this codelab, you will master **`qnx-agent-runtime`** (`qnx_agent_runtime::sdk`) — from choosing the right agent execution pattern and configuring every property in `agent.yaml` / `policy.yaml`, to building an external C++17 consumer app and deploying it onto **QNX OS 8.0 (`x86_64` QEMU)** against QNX's official `llama.cpp` APK (`llama-server :8080`).
+In this codelab, you will master **`qnx-agent-runtime`** (`qnx_agent_runtime::sdk`) — a lightweight, fail-closed, zero-Python **C++17 AI Agent Runtime SDK native to QNX OS 8.0** that empowers robotics, automotive, and industrial teams to run local LLM agents safely against QNX hardware without cloud dependencies or unchecked actuation.
+
+> aside positive
+> **Prerequisite (Windows + WSL2 + QNX QEMU + `llama-server`):** Need QNX SDP 8.0, QEMU/KVM, or `llama.cpp` APK setup first? Open our interactive **[QNX 8.0 Environment Setup Guide](qnx-environment-setup/index.html#0)**.
 
 ![Three-Zone Trust and QNX IPC Isolation Architecture](img/trust-zones-architecture.svg)
+
+**What `qnx-agent-runtime` is capable of:**
+- **Three-Zone IPC Isolation on QNX OS 8.0:** Keeps **Zone 0** untrusted LLM reasoning (`agentd` + `llama-server :8080`) completely isolated from **Zone 1** policy & HMAC nonce mediation (`agent-gwd` with `ConnectClientInfo` UID allowlisting + tamper-evident SHA-256 JSONL audit logs) and **Zone 2** physical actuation safety (`actuard` range/rate bounds, active `5s` watchdog decoupled via `1000 ms` heartbeat, latched `SAFE_STOP`, `decided` risk scoring, and `runtime_assurance` circuit breakers / kill-switch + `secpolcompile` domains).
+- **Zero-Boilerplate YAML & Reusable C++17 SDK:** Declare single-agent (`tool_calling`, `react`) or multi-agent hierarchical (`supervisor` + separate-YAML `sub_agents`) workflows with automatic privilege & budget attenuation, or embed custom context-tagged tools via `find_package(qnx_agent_runtime)`.
 
 **What you will learn and build:**
 1. Choose between the **3 built-in agent patterns** (`tool_calling`, `react`, `supervisor`) and understand how `AgentRunner` executes each.

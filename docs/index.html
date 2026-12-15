@@ -28,8 +28,14 @@
                   feedback-link="https://github.com/KhyatiNinad/qnx-agent-runtime/issues">
 
       <google-codelab-step label="Overview &amp; Architecture" duration="3">
-        <p>In this codelab, you will master <strong><code>qnx-agent-runtime</code></strong> (<code>qnx_agent_runtime::sdk</code>) — from choosing the right agent execution pattern and configuring every property in <code>agent.yaml</code> / <code>policy.yaml</code>, to building an external C++17 consumer app and deploying it onto <strong>QNX OS 8.0 (<code>x86_64</code> QEMU)</strong> against QNX&#39;s official <code>llama.cpp</code> APK (<code>llama-server :8080</code>).</p>
+        <p>In this codelab, you will master <strong><code>qnx-agent-runtime</code></strong> (<code>qnx_agent_runtime::sdk</code>) — a lightweight, fail-closed, zero-Python <strong>C++17 AI Agent Runtime SDK native to QNX OS 8.0</strong> that empowers robotics, automotive, and industrial teams to run local LLM agents safely against QNX hardware without cloud dependencies or unchecked actuation.</p>
+<aside class="special"><p><strong>Prerequisite (Windows + WSL2 + QNX QEMU + <code>llama-server</code>):</strong> Need QNX SDP 8.0, QEMU/KVM, or <code>llama.cpp</code> APK setup first? Open our interactive <a href="qnx-environment-setup/index.html#0" target="_blank"><strong>QNX 8.0 Environment Setup Guide</strong></a>.</p></aside>
 <p class="image-container"><img alt="Three-Zone Trust and QNX IPC Isolation Architecture" src="img/404aecba04d356e2.svg"></p>
+<p><strong>What <code>qnx-agent-runtime</code> is capable of:</strong></p>
+<ul>
+<li><strong>Three-Zone IPC Isolation on QNX OS 8.0:</strong> Keeps <strong>Zone 0</strong> untrusted LLM reasoning (<code>agentd</code> + <code>llama-server :8080</code>) isolated from <strong>Zone 1</strong> policy &amp; HMAC nonce mediation (<code>agent-gwd</code> with <code>ConnectClientInfo</code> UID verification + tamper-evident SHA-256 JSONL audit logs) and <strong>Zone 2</strong> physical actuation safety (<code>actuard</code> range/rate bounds, active <code>5s</code> watchdog decoupled via <code>1000 ms</code> heartbeat, latched <code>SAFE_STOP</code>, <code>decided</code> risk scoring, and <code>runtime_assurance</code> circuit breakers / kill-switch + <code>secpolcompile</code> domains).</li>
+<li><strong>Zero-Boilerplate YAML &amp; Reusable C++17 SDK:</strong> Declare single-agent (<code>tool_calling</code>, <code>react</code>) or multi-agent hierarchical (<code>supervisor</code> + separate-YAML <code>sub_agents</code>) workflows with automatic privilege &amp; budget attenuation, or embed custom context-tagged tools via <code>find_package(qnx_agent_runtime)</code>.</li>
+</ul>
 <p><strong>What you will learn and build:</strong></p>
 <ol type="1">
 <li>Choose between the <strong>3 built-in agent patterns</strong> (<code>tool_calling</code>, <code>react</code>, <code>supervisor</code>) and understand how <code>AgentRunner</code> executes each.</li>
