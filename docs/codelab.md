@@ -36,9 +36,11 @@ In this codelab, you will build a safety-gated, multi-agent C++17 application us
 ## 2. Build, Test, and Install the SDK
 Duration: 05:00
 
-From the `qnx-agent-runtime` repository root on Ubuntu / WSL2:
+Clone the repository on Ubuntu / WSL2 and build the host SDK:
 
 ```bash
+git clone https://github.com/KhyatiNinad/qnx-agent-runtime.git
+cd qnx-agent-runtime
 cmake --preset host-release
 cmake --build build/host-release -j
 ctest --test-dir build/host-release --output-on-failure

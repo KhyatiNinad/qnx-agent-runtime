@@ -44,8 +44,10 @@
       </google-codelab-step>
     
       <google-codelab-step label="Build, Test, and Install the SDK" duration="5">
-        <p>From the <code>qnx-agent-runtime</code> repository root on Ubuntu / WSL2:</p>
-<pre><code language="language-bash" class="language-bash">cmake --preset host-release
+        <p>Clone the repository on Ubuntu / WSL2 and build the host SDK:</p>
+<pre><code language="language-bash" class="language-bash">git clone https://github.com/KhyatiNinad/qnx-agent-runtime.git
+cd qnx-agent-runtime
+cmake --preset host-release
 cmake --build build/host-release -j
 ctest --test-dir build/host-release --output-on-failure
 cmake --install build/host-release --prefix /tmp/qnx_sdk_install
