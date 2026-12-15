@@ -1,0 +1,7 @@
+{
+  "schema": "qnx-agent-policy-sig-v1",
+  "policy_file": "sample_policy.yaml",
+  "sha256": "60cb87761a62d56f55cf5d5fa5811c951b1efe2f2eb6ed7dd057aaf924cb538b",
+  "hmac_sha256": "c0c64510b48975a37c2086f4bded14c95ee00b67c4a19e8180a94eec03446d90",
+  "signed_at_utc": "2026-12-10T18:05:40.986332+00:00"
+}
